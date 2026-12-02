@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>فاز اول · معماری Push Notification SDK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#0F172A",
+            ink: "#FFFFFF",
+            muted: "#94A3B8",
+            line: "rgba(255,255,255,0.08)",
+            navy: "#1E3A5F",
+            slate: "#334155",
+            card: "#192134",
+            well: "#10192E",
+            accent: "#059669",
+            signal: "#5EEAD4",
+            danger: "#DC2626"
+          },
+          fontFamily: {
+            sans: ["Vazirmatn", "Tahoma", "sans-serif"],
+            mono: ["IBM Plex Mono", "ui-monospace", "monospace"]
+          },
+          boxShadow: {
+            lift: "0 10px 15px rgba(0,0,0,0.1)",
+            panel: "0 20px 25px rgba(0,0,0,0.15)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --color-primary: #1E3A5F;
+      --color-accent: #059669;
+      --color-background: #0F172A;
+      --color-foreground: #FFFFFF;
+      --color-muted-foreground: #94A3B8;
+      --color-border: rgba(255,255,255,0.08);
+      --color-ring: #FFFFFF;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+      --space-3xl: 64px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--color-background); color: var(--color-foreground); }
+    .swiss-grid {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .focus-ring:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 3px;
+    }
+    .node {
+      cursor: pointer;
+      transition: fill 200ms ease, stroke 200ms ease, filter 200ms ease;
+    }
+    .node:hover, .node[aria-pressed="true"] { filter: brightness(1.12); }
+    .node[aria-pressed="true"] { stroke: #5EEAD4; stroke-width: 2.25; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media print {
+      nav, .no-print { display: none !important; }
+      body { background: white; color: black; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:bg-accent focus:text-black focus:px-4 focus:py-2 focus:rounded-lg">پرش به محتوا</a>
+
+  <nav class="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-md" aria-label="ناوبری سند">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <p class="text-sm font-semibold tracking-tight">فاز اول · معماری سیستم</p>
+      <ul class="hidden items-center gap-1 text-sm text-muted md:flex">
+        <li><a class="focus-ring cursor-pointer rounded-lg px-3 py-2 hover:text-ink transition-colors duration-200" href="#options">گزینه‌ها</a></li>
+        <li><a class="focus-ring cursor-pointer rounded-lg px-3 py-2 hover:text-ink transition-colors duration-200" href="#diagram">دیاگرام</a></li>
+        <li><a class="focus-ring cursor-pointer rounded-lg px-3 py-2 hover:text-ink transition-colors duration-200" href="#components">مولفه‌ها</a></li>
+        <li><a class="focus-ring cursor-pointer rounded-lg px-3 py-2 hover:text-ink transition-colors duration-200" href="#adrs">تصمیم‌ها</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="swiss-grid border-b border-line">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <p class="text-sm text-muted">دانشگاه علم و صنعت ایران · معماری نرم‌افزار · آبان ۱۴۰۵</p>
+      <h1 class="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">معماری پیشنهادی برای SDK اعلان پوش</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-muted">
+        این صفحه ارتباط نیازمندی‌های فاز صفر را با ساختار اجرا، مرز ماژول‌ها و تصمیم‌های معماری نشان می‌دهد.
+        مسیر ارسال از SDK تا ارائه‌دهنده صف‌محور است؛ هسته بدون وابستگی به FCM یا APNs می‌ماند.
+      </p>
+      <dl class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="border border-line bg-card p-4">
+          <dt class="text-sm text-muted">گزینهٔ منتخب</dt>
+          <dd class="mt-1 text-lg font-semibold">مونولیت ماژولار</dd>
+        </div>
+        <div class="border border-line bg-card p-4">
+          <dt class="text-sm text-muted">تصمیم معماری</dt>
+          <dd class="mt-1 text-lg font-semibold">شش ADR</dd>
+        </div>
+        <div class="border border-line bg-card p-4">
+          <dt class="text-sm text-muted">محرک اصلی</dt>
+          <dd class="mt-1 text-lg font-semibold">مقیاس و پایداری</dd>
+        </div>
+        <div class="border border-line bg-card p-4">
+          <dt class="text-sm text-muted">تیم</dt>
+          <dd class="mt-1 text-base font-semibold leading-7">عرفان آجورلو، متین قنبری، امیرمحمد کهفی</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="asr-title">
+      <h2 id="asr-title" class="text-2xl font-bold">ورودی معماری از فاز صفر</h2>
+      <p class="mt-3 max-w-2xl text-muted leading-7">هر انتخاب ساختاری باید یکی از این نیازمندی‌های مهم معماری را تقویت کند، نه اینکه فقط «مدرن» به نظر برسد.</p>
+      <ul class="mt-8 grid gap-4 md:grid-cols-3">
+        <li class="grid-item border border-line bg-card p-5">
+          <p class="font-mono text-xs text-signal">QA1 · Scalability</p>
+          <h3 class="mt-2 font-semibold">ارسال گروهی بدون قفل شدن API</h3>
+          <p class="mt-2 text-sm leading-6 text-muted">پذیرش کمپین سریع؛ پخش موازی با worker افقی. هدف طراحی: ۹۵٪ پیام‌ها در ۱۰ دقیقه به ارائه‌دهنده.</p>
+        </li>
+        <li class="grid-item border border-line bg-card p-5">
+          <p class="font-mono text-xs text-signal">QA2 · Reliability</p>
+          <h3 class="mt-2 font-semibold">پیام پذیرفته‌شده گم نشود</h3>
+          <p class="mt-2 text-sm leading-6 text-muted">صف پایدار، retry با backoff، <span dir="ltr" class="whitespace-nowrap">Dead-Letter</span> و کلید <span dir="ltr">idempotency</span>. قطعی ارائه‌دهنده نباید داده را حذف کند.</p>
+        </li>
+        <li class="grid-item border border-line bg-card p-5">
+          <p class="font-mono text-xs text-signal">QA3 · Extensibility</p>
+          <h3 class="mt-2 font-semibold">ارائه‌دهندهٔ جدید بدون دست زدن به هسته</h3>
+          <p class="mt-2 text-sm leading-6 text-muted">پورت آداپتور مشترک. معیار: صفر تغییر در dispatcher و حداکثر سه نفر-روز برای آداپتور جدید.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="options" class="border-y border-line bg-well" aria-labelledby="options-title">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 id="options-title" class="text-2xl font-bold">دو گزینهٔ معماری</h2>
+        <p class="mt-3 max-w-2xl text-muted leading-7">هر دو گزینه صف و آداپتور دارند. تفاوت در مرز استقرار و هزینهٔ هماهنگی تیم سه‌نفره است.</p>
+
+        <div class="mt-8" role="tablist" aria-label="انتخاب گزینهٔ معماری">
+          <button type="button" id="tab-a" role="tab" aria-selected="true" aria-controls="panel-a" class="focus-ring cursor-pointer border border-accent bg-accent px-5 py-3 text-sm font-semibold text-black transition-colors duration-200">گزینه الف · مونولیت ماژولار</button>
+          <button type="button" id="tab-b" role="tab" aria-selected="false" aria-controls="panel-b" class="focus-ring cursor-pointer border border-line bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200">گزینه ب · میکروسرویس</button>
+        </div>
+
+        <div id="panel-a" role="tabpanel" aria-labelledby="tab-a" class="mt-8 grid gap-6 lg:grid-cols-2">
+          <article class="border border-accent/40 bg-card p-6">
+            <p class="inline-block bg-accent px-2 py-1 text-xs font-semibold text-black">منتخب</p>
+            <h3 class="mt-4 text-xl font-semibold">یک واحد استقرار، چند ماژول جدا</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">API، رجیستری دستگاه، ارکستراتور ارسال، وضعیت و خزانهٔ اسرار در یک فرآیند بک‌اند زندگی می‌کنند اما فقط از طریق رابط داخلی با هم حرف می‌زنند. صف و worker بیرون از درخواست HTTP هستند تا QA1 برقرار بماند.</p>
+            <h4 class="mt-6 text-sm font-semibold">چرا با پروژه می‌خواند</h4>
+            <ul class="mt-2 space-y-2 text-sm leading-6 text-muted">
+              <li>محدودیت C5: تیم کوچک، مهلت درسی، زیرساخت محدود.</li>
+              <li>مقیاس روی <span class="text-ink">صف و worker بدون حالت</span> است، نه روی شکستن سرویس‌ها.</li>
+              <li>توسعه‌پذیری از پورت آداپتور می‌آید، نه از سرویس جدا برای هر کانال.</li>
+            </ul>
+          </article>
+          <div class="grid gap-4">
+            <div class="border border-line bg-card p-5">
+              <h4 class="font-semibold text-accent">مزایا</h4>
+              <ul class="mt-3 space-y-2 text-sm leading-6 text-muted">
+                <li>تراکنش دستگاه و پذیرش ارسال در یک پایگاه، بدون saga پیچیده.</li>
+                <li>اشکال‌زدایی مسیر OTP (QA4) کوتاه‌تر است.</li>
+                <li>استقرار و مشاهده‌پذیری برای سه نفر عملی است.</li>
+              </ul>
+            </div>
+            <div class="border border-line bg-card p-5">
+              <h4 class="font-semibold">معایب</h4>
+              <ul class="mt-3 space-y-2 text-sm leading-6 text-muted">
+                <li>مقیاس جداگانه برای تحلیل در نسخهٔ یک ممکن نیست؛ باید بعداً ماژول خواندن را جدا کرد.</li>
+                <li>یک باگ در ماژول می‌تواند فرآیند مشترک را متوقف کند؛ جداسازی ماژولی و تست قرارداد جلوی آن را می‌گیرد، نه شبکه.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden class="mt-8 grid gap-6 lg:grid-cols-2">
+          <article class="border border-line bg-card p-6">
+            <p class="inline-block border border-line px-2 py-1 text-xs font-semibold text-muted">رد شده برای این نسخه</p>
+            <h3 class="mt-4 text-xl font-semibold">سرویس‌های مستقل با گذرگاه پیام</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">Device Service، Ingest API، Dispatch Worker Service و Analytics هر کدام پایگاه و صف خود را دارند. مقیاس افقی هر قابلیت جداست، اما هماهنگی توزیع‌شده هزینهٔ اصلی است.</p>
+            <h4 class="mt-6 text-sm font-semibold">چه زمانی توجیه دارد</h4>
+            <ul class="mt-2 space-y-2 text-sm leading-6 text-muted">
+              <li>چند تیم موازی و بار تولید واقعی روی ۱۰ میلیون دستگاه.</li>
+              <li>نیاز به مقیاس جدا برای تحلیل کلیک، جدا از مسیر ارسال.</li>
+            </ul>
+          </article>
+          <div class="grid gap-4">
+            <div class="border border-line bg-card p-5">
+              <h4 class="font-semibold text-accent">مزایا</h4>
+              <ul class="mt-3 space-y-2 text-sm leading-6 text-muted">
+                <li>خرابی تحلیل، ارسال را متوقف نمی‌کند.</li>
+                <li>هر سرویس را می‌توان جدا مقیاس داد.</li>
+              </ul>
+            </div>
+            <div class="border border-line bg-card p-5">
+              <h4 class="font-semibold">معایب</h4>
+              <ul class="mt-3 space-y-2 text-sm leading-6 text-muted">
+                <li>برای تیم سه‌نفره عملیات، نسخه‌بندی قرارداد و مشاهده‌پذیری پخش می‌شود.</li>
+                <li>ثبات بین دستگاه و ارسال نیاز به الگوی outbox یا dual-write دارد.</li>
+                <li>تأخیر OTP را با پرش شبکه‌ای اضافه بدتر می‌کند.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 overflow-x-auto">
+          <table class="min-w-full border border-line text-right text-sm">
+            <caption class="mb-3 text-right text-muted">مقایسه نسبت به ویژگی‌های کیفی فاز صفر. برنده با متن مشخص شده، نه فقط با رنگ.</caption>
+            <thead class="bg-card text-muted">
+              <tr>
+                <th scope="col" class="border-b border-line px-4 py-3 font-medium">معیار</th>
+                <th scope="col" class="border-b border-line px-4 py-3 font-medium">الف · مونولیت ماژولار</th>
+                <th scope="col" class="border-b border-line px-4 py-3 font-medium">ب · میکروسرویس</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-line">
+                <th scope="row" class="px-4 py-3 font-medium">QA1 مقیاس</th>
+                <td class="px-4 py-3 text-muted">کافی: worker افقی روی صف مشترک</td>
+                <td class="px-4 py-3 text-muted">قوی‌تر در جداسازی بار، گران‌تر در هماهنگی</td>
+              </tr>
+              <tr class="border-b border-line bg-card/40">
+                <th scope="row" class="px-4 py-3 font-medium">QA2 پایداری</th>
+                <td class="px-4 py-3 text-muted">ساده‌تر: یک صف، یک مدل وضعیت</td>
+                <td class="px-4 py-3 text-muted">نیاز به پیام‌رسانی بین سرویس و جبران شکست</td>
+              </tr>
+              <tr class="border-b border-line">
+                <th scope="row" class="px-4 py-3 font-medium">QA3 توسعه‌پذیری</th>
+                <td class="px-4 py-3 text-muted">از پورت آداپتور؛ برابر با گزینه ب</td>
+                <td class="px-4 py-3 text-muted">از پورت آداپتور؛ سرویس جدا لازم نیست</td>
+              </tr>
+              <tr class="border-b border-line bg-card/40">
+                <th scope="row" class="px-4 py-3 font-medium">QA4 کارایی OTP</th>
+                <td class="px-4 py-3 font-semibold text-ink">مسیر کوتاه‌تر · برنده</td>
+                <td class="px-4 py-3 text-muted">چند hop شبکه‌ای اضافه</td>
+              </tr>
+              <tr class="border-b border-line">
+                <th scope="row" class="px-4 py-3 font-medium">QA5 امنیت</th>
+                <td class="px-4 py-3 text-muted">مرز اعتماد واحد؛ خزانهٔ متمرکز</td>
+                <td class="px-4 py-3 text-muted">سطح حمله و رازهای بین‌سرویسی بیشتر</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 font-medium">C5 تیم و مهلت</th>
+                <td class="px-4 py-3 font-semibold text-ink">متناسب · برنده</td>
+                <td class="px-4 py-3 text-muted">ظرفیت تیم را رد می‌کند</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="diagram" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="diagram-title">
+      <h2 id="diagram-title" class="text-2xl font-bold">دیاگرام مولفه · گزینهٔ منتخب</h2>
+      <p class="mt-3 max-w-2xl text-muted leading-7">روی هر جعبه کلیک کنید تا مسئولیت، رابط و ویژگی کیفی مرتبط دیده شود. مسیر پررنگ، ارسال اعلان است.</p>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div class="overflow-x-auto border border-line bg-well p-3 sm:p-6" dir="ltr">
+          <svg viewBox="0 0 1120 680" class="h-auto w-full min-w-[52rem]" role="img" aria-labelledby="svg-title svg-desc">
+            <title id="svg-title">Component diagram of the push notification platform</title>
+            <desc id="svg-desc">Client SDK talks to API gateway. Send orchestrator enqueues work. Workers call provider adapters toward FCM and APNs. Status and device registry sit beside the pipeline.</desc>
+            <rect x="8" y="16" width="1104" height="648" fill="#10192E" stroke="rgba(255,255,255,0.08)" />
+
+            <text x="36" y="48" fill="#94A3B8" font-size="12" font-family="IBM Plex Mono, monospace">CLIENTS</text>
+            <g class="node" data-id="host-app" tabindex="0" role="button" aria-pressed="false" aria-label="Host application">
+              <rect x="28" y="64" width="168" height="64" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="112" y="92" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">اپ میزبان</text>
+              <text x="112" y="110" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">Android / iOS</text>
+            </g>
+            <g class="node" data-id="sdk" tabindex="0" role="button" aria-pressed="false" aria-label="Client SDK">
+              <rect x="220" y="64" width="168" height="64" fill="#1E3A5F" stroke="rgba(255,255,255,0.16)" />
+              <text x="304" y="92" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">SDK کلاینت</text>
+              <text x="304" y="110" text-anchor="middle" fill="#5EEAD4" font-size="11" font-family="IBM Plex Mono, monospace">Kotlin / Swift</text>
+            </g>
+            <g class="node" data-id="customer-backend" tabindex="0" role="button" aria-pressed="false" aria-label="Customer backend">
+              <rect x="28" y="176" width="168" height="64" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="112" y="204" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">بک‌اند مشتری</text>
+              <text x="112" y="222" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">Send trigger</text>
+            </g>
+
+            <rect x="416" y="40" width="688" height="600" fill="none" stroke="#1E3A5F" stroke-width="1.5" />
+            <text x="436" y="64" fill="#5EEAD4" font-size="12" font-family="IBM Plex Mono, monospace">NOTIFICATION PLATFORM · modular monolith</text>
+
+            <g class="node" data-id="gateway" tabindex="0" role="button" aria-pressed="false" aria-label="API gateway">
+              <rect x="440" y="88" width="176" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="528" y="114" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">دروازه API</text>
+              <text x="528" y="132" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">HTTPS / REST</text>
+            </g>
+            <g class="node" data-id="auth" tabindex="0" role="button" aria-pressed="false" aria-label="Auth module">
+              <rect x="644" y="88" width="176" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="732" y="114" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">احراز هویت</text>
+              <text x="732" y="132" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">scoped API keys</text>
+            </g>
+            <g class="node" data-id="vault" tabindex="0" role="button" aria-pressed="false" aria-label="Secrets vault">
+              <rect x="848" y="88" width="176" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="936" y="114" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">خزانهٔ اسرار</text>
+              <text x="936" y="132" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">FCM / APNs creds</text>
+            </g>
+
+            <g class="node" data-id="devices" tabindex="0" role="button" aria-pressed="false" aria-label="Device registry">
+              <rect x="440" y="184" width="176" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="528" y="210" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">رجیستری دستگاه</text>
+              <text x="528" y="228" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">tokens · opt-in</text>
+            </g>
+            <g class="node" data-id="orchestrator" tabindex="0" role="button" aria-pressed="false" aria-label="Send orchestrator">
+              <rect x="644" y="184" width="176" height="60" fill="#1E3A5F" stroke="#5EEAD4" />
+              <text x="732" y="210" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">ارکستراتور ارسال</text>
+              <text x="732" y="228" text-anchor="middle" fill="#5EEAD4" font-size="11" font-family="IBM Plex Mono, monospace">accept → enqueue</text>
+            </g>
+            <g class="node" data-id="status" tabindex="0" role="button" aria-pressed="false" aria-label="Status and analytics">
+              <rect x="848" y="184" width="176" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="936" y="210" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">وضعیت و تحلیل</text>
+              <text x="936" y="228" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">read model</text>
+            </g>
+
+            <g class="node" data-id="queue" tabindex="0" role="button" aria-pressed="false" aria-label="Message queue">
+              <rect x="544" y="288" width="276" height="60" fill="#1E3A5F" stroke="#5EEAD4" />
+              <text x="682" y="314" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">صف پیام</text>
+              <text x="682" y="332" text-anchor="middle" fill="#5EEAD4" font-size="11" font-family="IBM Plex Mono, monospace">durable · partitioned</text>
+            </g>
+
+            <g class="node" data-id="workers" tabindex="0" role="button" aria-pressed="false" aria-label="Delivery workers">
+              <rect x="440" y="384" width="280" height="60" fill="#1E3A5F" stroke="#5EEAD4" />
+              <text x="580" y="410" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">Workerهای تحویل</text>
+              <text x="580" y="428" text-anchor="middle" fill="#5EEAD4" font-size="11" font-family="IBM Plex Mono, monospace">stateless · horizontal</text>
+            </g>
+            <g class="node" data-id="retry" tabindex="0" role="button" aria-pressed="false" aria-label="Retry and dead letter">
+              <rect x="744" y="384" width="280" height="60" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="884" y="410" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">تلاش مجدد و DLQ</text>
+              <text x="884" y="428" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">backoff · idempotency</text>
+            </g>
+
+            <g class="node" data-id="port" tabindex="0" role="button" aria-pressed="false" aria-label="Provider port">
+              <rect x="544" y="480" width="276" height="52" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="682" y="500" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">پورت ارائه‌دهنده</text>
+              <text x="682" y="518" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="IBM Plex Mono, monospace">stable interface</text>
+            </g>
+            <g class="node" data-id="fcm-adapter" tabindex="0" role="button" aria-pressed="false" aria-label="FCM adapter">
+              <rect x="440" y="556" width="176" height="56" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="528" y="590" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">آداپتور FCM</text>
+            </g>
+            <g class="node" data-id="apns-adapter" tabindex="0" role="button" aria-pressed="false" aria-label="APNs adapter">
+              <rect x="644" y="556" width="176" height="56" fill="#192134" stroke="rgba(255,255,255,0.16)" />
+              <text x="732" y="590" text-anchor="middle" fill="#fff" font-size="13" font-family="Vazirmatn, sans-serif">آداپتور APNs</text>
+            </g>
+
+            <g class="node" data-id="fcm" tabindex="0" role="button" aria-pressed="false" aria-label="Firebase Cloud Messaging">
+              <rect x="848" y="548" width="112" height="64" fill="#10192E" stroke="rgba(255,255,255,0.16)" />
+              <text x="904" y="586" text-anchor="middle" fill="#fff" font-size="13" font-family="IBM Plex Mono, monospace">FCM</text>
+            </g>
+            <g class="node" data-id="apns" tabindex="0" role="button" aria-pressed="false" aria-label="Apple Push Notification service">
+              <rect x="972" y="548" width="112" height="64" fill="#10192E" stroke="rgba(255,255,255,0.16)" />
+              <text x="1028" y="586" text-anchor="middle" fill="#fff" font-size="13" font-family="IBM Plex Mono, monospace">APNs</text>
+            </g>
+
+            <path d="M196 96 H220" stroke="#5EEAD4" stroke-width="1.75" fill="none" marker-end="url(#arrow)" />
+            <path d="M388 96 H440" stroke="#5EEAD4" stroke-width="1.75" fill="none" marker-end="url(#arrow)" />
+            <path d="M196 208 H440" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+            <path d="M616 118 H644" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M820 118 H848" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M528 148 V184" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M732 148 V184" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M732 244 V288" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M682 348 V384" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M720 414 H744" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M580 444 V480" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M682 532 V556" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M616 584 H644" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M820 584 H848" stroke="#5EEAD4" stroke-width="1.75" fill="none" />
+            <path d="M960 584 H972" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="none" />
+            <path d="M936 244 V384" stroke="rgba(255,255,255,0.28)" stroke-width="1.25" stroke-dasharray="5 4" fill="none" />
+            <path d="M528 244 V384" stroke="rgba(255,255,255,0.28)" stroke-width="1.25" stroke-dasharray="5 4" fill="none" />
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8" fill="none" stroke="#5EEAD4" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <aside class="border border-line bg-card p-5" aria-live="polite">
+          <p class="font-mono text-xs text-signal" id="detail-id">COMP</p>
+          <h3 class="mt-2 text-lg font-semibold" id="detail-title">یک مولفه را انتخاب کنید</h3>
+          <p class="mt-3 text-sm leading-7 text-muted" id="detail-body">کلیک روی جعبه، مسئولیت، ورودی/خروجی و اثر روی کیفیت را نشان می‌دهد.</p>
+          <p class="mt-4 text-xs text-muted" id="detail-qa"></p>
+        </aside>
+      </div>
+      <p class="mt-4 text-sm text-muted">خط ممتد فیروزه‌ای مسیر ارسال است. خط‌چین، خواندن رجیستری و نوشتن وضعیت است.</p>
+    </section>
+
+    <section id="components" class="border-y border-line bg-well" aria-labelledby="comp-title">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 id="comp-title" class="text-2xl font-bold">مستند مولفه‌ها</h2>
+        <p class="mt-3 max-w-2xl text-muted leading-7">هر مولفه فقط به‌خاطر یک مسئولیت معماری اینجاست. چیزی برای «کامل به نظر رسیدن» اضافه نشده.</p>
+        <div class="mt-8 overflow-x-auto">
+          <table class="min-w-full border border-line text-right text-sm">
+            <thead class="bg-card text-muted">
+              <tr>
+                <th class="border-b border-line px-4 py-3 font-medium" scope="col">مولفه</th>
+                <th class="border-b border-line px-4 py-3 font-medium" scope="col">مسئولیت</th>
+                <th class="border-b border-line px-4 py-3 font-medium" scope="col">وابستگی</th>
+                <th class="border-b border-line px-4 py-3 font-medium" scope="col">کیفیت</th>
+              </tr>
+            </thead>
+            <tbody class="text-muted">
+              <tr class="border-b border-line"><th class="px-4 py-3 font-medium text-ink" scope="row">SDK کلاینت</th><td class="px-4 py-3">مجوز، ثبت/تازه‌سازی توکن، نمایش، گزارش باز شدن. بدون منطق ارائه‌دهنده.</td><td class="px-4 py-3">دروازه API</td><td class="px-4 py-3">QA4 حجم، QA5 رضایت</td></tr>
+              <tr class="border-b border-line bg-card/40"><th class="px-4 py-3 font-medium text-ink" scope="row">دروازه API</th><td class="px-4 py-3">نقطهٔ ورود HTTPS، محدودیت نرخ، پاسخ ۲۰۲ برای ارسال.</td><td class="px-4 py-3">احراز هویت، ارکستراتور، رجیستری</td><td class="px-4 py-3">QA1 تأخیر پذیرش</td></tr>
+              <tr class="border-b border-line"><th class="px-4 py-3 font-medium text-ink" scope="row">احراز هویت</th><td class="px-4 py-3">کلید API محدود به اپ، رد درخواست بین‌اپی، چرخش کلید.</td><td class="px-4 py-3">خزانهٔ اسرار</td><td class="px-4 py-3">QA5</td></tr>
+              <tr class="border-b border-line bg-card/40"><th class="px-4 py-3 font-medium text-ink" scope="row">رجیستری دستگاه</th><td class="px-4 py-3">نگاشت کاربر مبهم به توکن فعال، opt-out، حذف داده.</td><td class="px-4 py-3">پایگاه اصلی</td><td class="px-4 py-3">QA2 توکن، QA5</td></tr>
+              <tr class="border-b border-line"><th class="px-4 py-3 font-medium text-ink" scope="row">ارکستراتور ارسال</th><td class="px-4 py-3">اعتبارسنجی payload، انبساط مخاطب، صدور شناسهٔ پیام، صف‌گذاری.</td><td class="px-4 py-3">رجیستری، صف، وضعیت</td><td class="px-4 py-3">QA1، QA4</td></tr>
+              <tr class="border-b border-line bg-card/40"><th class="px-4 py-3 font-medium text-ink" scope="row">صف پیام</th><td class="px-4 py-3">دوام پیام پذیرفته‌شده، پارتیشن برای fan-out، اولویت OTP.</td><td class="px-4 py-3">workerها</td><td class="px-4 py-3">QA1، QA2</td></tr>
+              <tr class="border-b border-line"><th class="px-4 py-3 font-medium text-ink" scope="row">Worker تحویل</th><td class="px-4 py-3">خواندن صف، فراخوانی پورت، به‌روزرسانی وضعیت. بدون حالت.</td><td class="px-4 py-3">صف، پورت، وضعیت، retry</td><td class="px-4 py-3">QA1 افقی</td></tr>
+              <tr class="border-b border-line bg-card/40"><th class="px-4 py-3 font-medium text-ink" scope="row">Retry / DLQ</th><td class="px-4 py-3">backoff نمایی، حذف توکن نامعتبر، پیام پایان‌یافته با دلیل.</td><td class="px-4 py-3">صف، رجیستری، وضعیت</td><td class="px-4 py-3">QA2</td></tr>
+              <tr class="border-b border-line"><th class="px-4 py-3 font-medium text-ink" scope="row">پورت ارائه‌دهنده</th><td class="px-4 py-3">قرارداد پایدار send/report. هسته به FCM/APNs وابسته نیست.</td><td class="px-4 py-3">آداپتورها</td><td class="px-4 py-3">QA3</td></tr>
+              <tr class="border-b border-line bg-card/40"><th class="px-4 py-3 font-medium text-ink" scope="row">آداپتور FCM / APNs</th><td class="px-4 py-3">ترجمهٔ payload و کد خطا به مدل داخلی.</td><td class="px-4 py-3">خزانه، FCM/APNs</td><td class="px-4 py-3">QA3، C1</td></tr>
+              <tr><th class="px-4 py-3 font-medium text-ink" scope="row">وضعیت و تحلیل</th><td class="px-4 py-3">مدل خواندنی صف/ارسال/تحویل/ناموفق/باز شدن. جدا از مسیر نوشتن صف.</td><td class="px-4 py-3">رویداد worker و SDK</td><td class="px-4 py-3">G3، QA2 تازگی ۵ثانیه</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="adrs" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="adr-title">
+      <h2 id="adr-title" class="text-2xl font-bold">تصمیم‌های معماری</h2>
+      <p class="mt-3 max-w-2xl text-muted leading-7">شش تصمیم ثبت شده است. هر کدام جایگزین بررسی‌شده، پیامد، و پیوند به کیفیت دارد.</p>
+
+      <ol class="mt-10 space-y-8">
+        <li class="border-r-2 border-accent bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-001 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">مونولیت ماژولار به‌جای میکروسرویس</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> تیم سه نفر، مهلت فازبندی‌شده، هدف طراحی ۱۰ میلیون دستگاه با آزمون mock.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> یک واحد استقرار برای هسته؛ ماژول‌ها فقط از طریق رابط داخلی. مقیاس با صف و worker.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> عملیات ساده و تأخیر OTP بهتر. جدا کردن Analytics در نسخهٔ بعد بدون بازنویسی صف ممکن است، اگر مرز ماژول تمیز بماند.</p>
+        </li>
+        <li class="border-r-2 border-navy bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-002 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">پذیرش همگام، تحویل ناهمگام روی صف</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> QA1 می‌گوید API در موج بار باید p95 زیر ۲۰۰ms بماند. حلقهٔ مستقیم روی FCM این را می‌شکند.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> POST ارسال پیام را می‌پذیرد، شناسه می‌دهد (۲۰۲)، و کار را enqueue می‌کند. OTP روی اولویت بالاتر همان صف می‌رود، نه مسیر موازی جدا.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> تحویل به ارائه‌دهنده از پذیرش جدا می‌شود. مشتری باید وضعیت را بخواند. پیچیدگی صف در ازای مقیاس.</p>
+        </li>
+        <li class="border-r-2 border-navy bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-003 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">پورت آداپتور برای ارائه‌دهنده</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> G4 و QA3: Web Push یا HMS باید بدون بازنویسی هسته اضافه شود. وابستگی مستقیم یعنی vendor lock-in.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> Worker فقط پورت را می‌بیند. FCM و APNs پلاگین‌اند. ثبت از پیکربندی.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> ترجمهٔ خطا و سقف payload داخل آداپتور می‌ماند. هزینه: یک لایهٔ نگاشت. جایگزین ردشده: if/else روی نام ارائه‌دهنده در dispatcher.</p>
+        </li>
+        <li class="border-r-2 border-navy bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-004 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">حداقل یک‌بار تحویل با حذف تکرار</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> QA2 صفر گم‌شدن می‌خواهد. exactly-once روی FCM/APNs واقعی نیست.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> at-least-once از صف، کلید idempotency برای هر پیام، پنجرهٔ حذف تکرار. پیام پایان‌یافته به DLQ می‌رود و گم‌شده محسوب نمی‌شود.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> تکرار زیر ۰.۱٪ هدف است، صفر تکرار تضمین نیست. مشتری باید ارسال را بی‌اثر از تکرار تحمل کند.</p>
+        </li>
+        <li class="border-r-2 border-navy bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-005 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">کلید محدود به اپ و اسرار رمزنگاری‌شده</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> QA5 و B07: ارسال بین‌اپی سوءاستفاده است. اعتبارنامهٔ FCM/APNs نباید در API برگردد.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> هر درخواست در دروازه به یک AppId بسته می‌شود. اسرار در خزانه با رمز در حالت ذخیره. چرخش کلید بدون قطعی.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> چند اپ ایزوله داریم؛ پنل SaaS و صورتحساب هنوز خارج از دامنه است. جایگزین ردشده: یک کلید سراسری برای همهٔ مشتری‌ها.</p>
+        </li>
+        <li class="border-r-2 border-navy bg-card p-6">
+          <p class="font-mono text-xs text-signal">ADR-006 · Accepted</p>
+          <h3 class="mt-2 text-xl font-semibold">SDK نازک؛ هوش تحویل روی سرور</h3>
+          <p class="mt-3 text-sm leading-7 text-muted"><span class="text-ink">زمینه.</span> QA4 سقف ۵۰۰KB و ۱۰۰ms روی cold start. منطق retry و fan-out اگر در کلاینت باشد، حجم و ناسازگاری اندروید/iOS بالا می‌رود.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">تصمیم.</span> SDK فقط مجوز، توکن، نمایش و گزارش رویداد. صف، retry، هدف‌گیری و آداپتور روی سرور.</p>
+          <p class="mt-2 text-sm leading-7 text-muted"><span class="text-ink">پیامد.</span> قرارداد مشترک دو پلتفرم کوچک می‌ماند (ریسک R4). قابلیت غنی بدون به‌روزرسانی اجباری اپ اضافه می‌شود.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="border-t border-line bg-well" aria-labelledby="map-title">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 id="map-title" class="text-2xl font-bold">نقشهٔ تصمیم به کیفیت</h2>
+        <ul class="mt-8 grid gap-4 md:grid-cols-2">
+          <li class="border border-line bg-card p-5 text-sm leading-7 text-muted"><span class="text-ink">ADR-001 + ADR-002</span> شکل خط لوله را برای QA1 و محدودیت تیم تثبیت می‌کنند.</li>
+          <li class="border border-line bg-card p-5 text-sm leading-7 text-muted"><span class="text-ink">ADR-004</span> معنای «گم نشدن» را به وضعیت نهایی یا DLQ ترجمه می‌کند، نه رسیدن به صفحهٔ قفل‌شده.</li>
+          <li class="border border-line bg-card p-5 text-sm leading-7 text-muted"><span class="text-ink">ADR-003</span> تنها سازوکار QA3 است؛ کانال جدید ماژول است نه انشعاب هسته.</li>
+          <li class="border border-line bg-card p-5 text-sm leading-7 text-muted"><span class="text-ink">ADR-005 + ADR-006</span> QA5 و QA4 را هم‌زمان نگه می‌دارند: راز روی سرور، کلاینت سبک.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-6xl px-4 py-8 text-sm text-muted sm:px-6 lg:px-8">
+      فاز اول طراحی معماری · تحویل بصری بر اساس سیستم طراحی Vault / Swiss · فریم‌ورک پیاده‌سازی: HTML، Tailwind CSS و GSAP
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const details = {
+      "host-app": { id: "APP", title: "اپ میزبان", body: "اپ مشتری SDK را جاسازی می‌کند. هویت کاربر را خودش دارد و فقط یک شناسهٔ مبهم به SDK می‌دهد.", qa: "ذی‌نفع: توسعه‌دهندهٔ اپ" },
+      sdk: { id: "SDK", title: "SDK کلاینت", body: "مجوز، ثبت دستگاه، تازه‌سازی توکن، نمایش اعلان در پیش‌زمینه/پس‌زمینه/بسته، گزارش باز شدن. به FCM/APNs مستقیم وابسته نیست مگر از طریق سیستم‌عامل.", qa: "QA4 حجم و cold start · ADR-006" },
+      "customer-backend": { id: "CUST", title: "بک‌اند مشتری", body: "ارسال را با REST و کلید API راه می‌اندازد. وضعیت را جدا می‌خواند. انتظار ۲۰۲ و شناسهٔ پیام دارد.", qa: "B04 · QA1 پذیرش" },
+      gateway: { id: "GW", title: "دروازه API", body: "تنها ورودی شبکه. TLS، محدودیت نرخ، مسیر ثبت دستگاه و مسیر ارسال. ارسال را هم‌زمان به ارائه‌دهنده هل نمی‌دهد.", qa: "QA1 p95 < 200ms · ADR-002" },
+      auth: { id: "AUTH", title: "احراز هویت", body: "کلید را به AppId می‌بندد. درخواست اپ A روی منابع اپ B با ۴۰۳ رد می‌شود. چرخش کلید بدون قطعی.", qa: "QA5 · ADR-005" },
+      vault: { id: "VAULT", title: "خزانهٔ اسرار", body: "اعتبارنامهٔ FCM/APNs را رمزشده نگه می‌دارد و هرگز به‌صورت متن ساده برنمی‌گرداند.", qa: "B06 · QA5" },
+      devices: { id: "REG", title: "رجیستری دستگاه", body: "توکن فعال، رضایت، opt-out و برچسب. توکن نامعتبر از مسیر worker حذف می‌شود.", qa: "B03 · B11 · R2" },
+      orchestrator: { id: "ORCH", title: "ارکستراتور ارسال", body: "payload را با سقف حدود ۴KB می‌سنجد، مخاطب را باز می‌کند، شناسه و کلید idempotency می‌سازد، enqueue می‌کند.", qa: "C1 · QA1 · QA4 اولویت OTP" },
+      status: { id: "READ", title: "وضعیت و تحلیل", body: "مدل خواندنی جدا: در صف، ارسال‌شده، تحویل‌شده، ناموفق، باز شده. تازگی هدف: ۵ ثانیه پس از رویداد.", qa: "G3 · B08 · QA2" },
+      queue: { id: "Q", title: "صف پیام", body: "دوام پیام پذیرفته‌شده. پارتیشن برای fan-out. اولویت جدا برای تراکنشی. نقطهٔ مقیاس اصلی.", qa: "QA1 · QA2 · ADR-002" },
+      workers: { id: "WK", title: "Workerهای تحویل", body: "بدون حالت؛ با افزودن نمونه توان بالا می‌رود. پورت را صدا می‌زند و وضعیت می‌نویسد.", qa: "QA1 ضریب ۱.۸ با دو برابر worker" },
+      retry: { id: "DLQ", title: "تلاش مجدد و DLQ", body: "خطای موقت: backoff و jitter. خطای دائمی توکن: حذف از رجیستری. سقف تلاش: Dead-Letter با دلیل.", qa: "QA2 · ADR-004" },
+      port: { id: "PORT", title: "پورت ارائه‌دهنده", body: "رابط پایدار. dispatcher هسته نام FCM یا APNs را نمی‌بیند. آداپتور جدید با پیکربندی ثبت می‌شود.", qa: "QA3 · ADR-003" },
+      "fcm-adapter": { id: "FCM-A", title: "آداپتور FCM", body: "ترجمه به HTTP v1 گوگل، نگاشت کد خطا، احترام به سهمیه.", qa: "C1" },
+      "apns-adapter": { id: "APNs-A", title: "آداپتور APNs", body: "ترجمه به token-based APNs، نگاشت دلیل رد، سقف payload اپل.", qa: "C1" },
+      fcm: { id: "FCM", title: "Firebase Cloud Messaging", body: "سیستم خارجی. تحویل به دستگاه best-effort است و داخل دامنهٔ تضمین ما نیست.", qa: "C2" },
+      apns: { id: "APNs", title: "Apple Push Notification service", body: "سیستم خارجی iOS. همان محدودیت best-effort و سهمیه.", qa: "C2" }
+    };
+
+    const nodes = document.querySelectorAll(".node");
+    function selectNode(id) {
+      nodes.forEach((n) => n.setAttribute("aria-pressed", n.dataset.id === id ? "true" : "false"));
+      const item = details[id];
+      if (!item) return;
+      document.getElementById("detail-id").textContent = item.id;
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-body").textContent = item.body;
+      document.getElementById("detail-qa").textContent = item.qa;
+    }
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectNode(node.dataset.id));
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectNode(node.dataset.id);
+        }
+      });
+    });
+
+    const tabA = document.getElementById("tab-a");
+    const tabB = document.getElementById("tab-b");
+    const panelA = document.getElementById("panel-a");
+    const panelB = document.getElementById("panel-b");
+    function showTab(which) {
+      const a = which === "a";
+      tabA.setAttribute("aria-selected", String(a));
+      tabB.setAttribute("aria-selected", String(!a));
+      panelA.hidden = !a;
+      panelB.hidden = a;
+      tabA.className = a
+        ? "focus-ring cursor-pointer border border-accent bg-accent px-5 py-3 text-sm font-semibold text-black transition-colors duration-200"
+        : "focus-ring cursor-pointer border border-line bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200";
+      tabB.className = !a
+        ? "focus-ring cursor-pointer border border-accent bg-accent px-5 py-3 text-sm font-semibold text-black transition-colors duration-200"
+        : "focus-ring cursor-pointer border border-line bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200";
+    }
+    tabA.addEventListener("click", () => showTab("a"));
+    tabB.addEventListener("click", () => showTab("b"));
+
+    if (window.gsap) {
+      gsap.registerPlugin(ScrollTrigger);
+      const motion = gsap.matchMedia();
+      motion.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".grid-item", {
+          opacity: 0,
+          y: 12,
+          duration: 0.35,
+          ease: "power1.out",
+          stagger: 0.06,
+          scrollTrigger: { trigger: "#asr-title", start: "top 80%" }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
