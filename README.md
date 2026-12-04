@@ -10,7 +10,7 @@ A mobile SDK and a multi-app notification platform for Android and iOS. The cust
 
 ## Phase releases
 
-Download the [Phase 0 PDF](deliverables/phase-0-requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1-architecture-v2.zip) from the [deliverables folder](deliverables/).
+Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1/architecture-v2.zip) from the [deliverables folder](deliverables/).
 
 - `phase-0` - Problem definition and requirements analysis. [Original report in Persian](docs/phase-0/requirements.pdf).
 - `phase-1` - Original architecture design and documentation.
