@@ -32,7 +32,8 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
       <title id="uml-title">UML component diagram of the push notification SDK</title>
       <desc id="uml-desc">
         Host application composes the client SDK. Customer API and SDK depend on the API
-        gateway. Adapters realize IPushProvider. FCM and APNs are external.
+        gateway. The queue feeds dispatch, campaign expansion, and erasure. Adapters realize
+        IPushProvider. FCM and APNs are external.
       </desc>
 
       <defs>

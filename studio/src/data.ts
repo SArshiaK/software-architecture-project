@@ -15,7 +15,7 @@ export const parts = [
     id: "sdk",
     title: "Client SDK",
     job: [
-      "The SDK requests notification permissions, manages the current native provider token, and reports opens. Kotlin and Swift implementations expose the same platform API contract.",
+      "The SDK requests notification permissions, manages the current native provider token, and reports observed receipt, open, and action events. Kotlin and Swift implementations expose the same platform API contract.",
       "The SDK uses HTTPS for registration and event reporting. Native platform APIs handle token acquisition and notification callbacks. Routing, retries, and provider credentials stay on the server.",
     ],
     depends: "API Gateway and native push APIs",
@@ -65,7 +65,7 @@ export const parts = [
     id: "registry",
     title: "Device Registry",
     job: [
-      "The registry owns installation records, consent state, provider tokens, and token revisions. It resolves currently active targets within an app.",
+      "The registry owns installation records, encrypted provider tokens, app and topic consent, and versioned memberships. It resolves campaign audiences and current eligibility within an app.",
       "A provider rejection disables only the rejected token revision. A late reply for an old token cannot invalidate the newly registered token.",
     ],
     depends: "PostgreSQL device records",
@@ -75,8 +75,8 @@ export const parts = [
     id: "orch",
     title: "Orchestrator",
     job: [
-      "The Orchestrator validates sends, resolves active installations, and records the notification and delivery jobs in one transaction. A caller-supplied key and request fingerprint handle repeated submissions.",
-      "The Orchestrator queries dispatch status and records authorized open events. Workers handle sending after acceptance.",
+      "The Orchestrator records acceptance and direct delivery jobs or a durable campaign expansion job in one transaction. The caller-supplied key and request fingerprint handle repeated requests.",
+      "The Orchestrator queries dispatch and campaign status, records authorized events, and accepts scoped erasure requests.",
     ],
     depends: "Device Registry, Message Queue, and Status Store",
     qa: "QA1, QA2 · ADR-002, ADR-007",
@@ -85,7 +85,7 @@ export const parts = [
     id: "status",
     title: "Status Store",
     job: [
-      "This store tracks acceptance and delivery outcomes for each target, with provider acceptance recorded separately from an app-reported open.",
+      "This store tracks campaign progress and per-target outcomes, including provider acceptance and SDK-observed receipt, open, and action events.",
       "The customer can query aggregate outcomes and safe reason codes. Device tokens remain private to the platform.",
     ],
     depends: "Written by the Orchestrator and workers",
@@ -95,8 +95,8 @@ export const parts = [
     id: "queue",
     title: "Message Queue",
     job: [
-      "One logical durable queue in PostgreSQL stores delivery jobs, priorities, and lease state. The API returns HTTP 202 after the message and all jobs have committed.",
-      "An expired lease lets another worker reclaim a job. Workers persist the outcome before acknowledging completion.",
+      "PostgreSQL stores direct delivery, campaign expansion, and erasure jobs. HTTP 202 follows the commit of the request and its initial durable work.",
+      "Workers reclaim expired leases and persist each outcome before acknowledgement. Separate budgets protect urgent dispatch from campaign bursts.",
     ],
     depends: "Workers and PostgreSQL",
     qa: "QA1, QA2 · ADR-001, ADR-004, ADR-007",
@@ -105,7 +105,7 @@ export const parts = [
     id: "workers",
     title: "Workers",
     job: [
-      "Workers claim ready jobs with short database transactions, check current device eligibility, call the provider adapter, and record the result.",
+      "Workers claim jobs in short transactions, recheck current app and topic consent plus installation eligibility, then call the provider and record the result.",
       "Worker replicas can scale independently. An expiring lease recovers abandoned claims and prevents stale workers from committing outcomes for reassigned jobs.",
     ],
     depends: "Message Queue, IPushProvider, Status Store, and Retry / DLQ",
@@ -120,6 +120,26 @@ export const parts = [
     ],
     depends: "Message Queue and Device Registry",
     qa: "QA2 · ADR-004",
+  },
+  {
+    id: "campaign",
+    title: "Campaign Expansion",
+    job: [
+      "Resolves explicit lists, topics, and tags in bounded batches using a campaign's audience revision.",
+      "Commits resumable checkpoints with unique per-installation jobs. Current consent overrides historical audience membership.",
+    ],
+    depends: "Message Queue and Device Registry",
+    qa: "QA1, QA2 / ADR-008",
+  },
+  {
+    id: "privacy",
+    title: "Privacy Workflow",
+    job: [
+      "Processes durable erasure jobs and removes subject-linked registry, queue, and event records.",
+      "Combines dispatch consent checks with backup expiry and quarantined restoration for the 24-hour erasure target.",
+    ],
+    depends: "Device Registry, Message Queue, and Status Store",
+    qa: "QA5 / ADR-009",
   },
   {
     id: "port",
@@ -179,7 +199,7 @@ export const options = {
     chosen: true,
     pitch: "One application codebase with separate API and worker roles. A PostgreSQL queue decouples acceptance from dispatch.",
     pros: [
-      "One database transaction records acceptance and jobs",
+      "One database transaction records acceptance and its first durable work item",
       "Worker capacity scales independently of API replicas",
       "Fewer runtime dependencies and service contracts",
     ],
@@ -205,8 +225,8 @@ export const options = {
 };
 
 export const metrics = [
-  { name: "QA1 Scalability", a: "Scale worker replicas", b: "Scale every service", winner: "a" as const },
-  { name: "QA2 Reliability", a: "Atomic acceptance and queue writes", b: "Durable interservice handoff", winner: "a" as const },
+  { name: "QA1 Scalability", a: "Scale expansion and dispatch worker pools", b: "Scale every service", winner: "a" as const },
+  { name: "QA2 Reliability", a: "Atomic acceptance and batch checkpoints", b: "Durable interservice handoff", winner: "a" as const },
   { name: "QA3 Extensibility", a: "Provider adapters", b: "Provider adapters", winner: "tie" as const },
   { name: "QA4 SDK overhead", a: "Same thin mobile SDKs", b: "Same thin mobile SDKs", winner: "tie" as const },
   { name: "QA5 Security", a: "Scoped permissions by role and app", b: "More service identities and policies", winner: "a" as const },
@@ -225,8 +245,8 @@ export const decisions = [
   {
     id: "ADR-002",
     title: "Synchronous acceptance and asynchronous dispatch",
-    context: ["The target is a 95th-percentile acceptance latency below 200 ms at the supported workload. Provider delays vary."],
-    decision: ["Return HTTP 202 after commit. Dispatch in background workers through one logical priority queue. Track ready-job age by priority."],
+    context: ["The Phase 0 target is send API p95 below 200 ms during a five-million-target surge. Provider acceptance and HTTP acceptance are measured separately."],
+    decision: ["Return HTTP 202 after the initial work commits. Scale background dispatch and reserve worker and provider capacity for urgent jobs."],
     rejected: ["Inline delivery couples API latency to provider latency. A separate urgent queue adds operational overhead."],
     consequence: ["Clients query status separately. The shared queue needs ageing to avoid starving ordinary work."],
   },
@@ -250,7 +270,7 @@ export const decisions = [
     id: "ADR-005",
     title: "App-scoped identity and a server-side vault",
     context: ["Customer apps must be isolated and provider signing credentials need protection."],
-    decision: ["Use app-scoped customer keys, short-lived client credentials, role-based vault access, and overlapping key rotation."],
+    decision: ["Use app-scoped customer keys, short-lived client credentials, role-based vault access, and key rotation with revocation within one minute."],
     rejected: ["A shared customer key broadens the impact of a leak. Mobile-embedded provider credentials can be extracted."],
     consequence: ["Multiple credentials need lifecycle management. Validate app isolation and inspect logs and builds for secret exposure."],
   },
@@ -266,8 +286,24 @@ export const decisions = [
     id: "ADR-007",
     title: "PostgreSQL for acceptance and the job queue",
     context: ["Writing status and jobs to separate stores can leave one updated when the other fails."],
-    decision: ["Store both in one PostgreSQL transaction. Claim ready jobs using SKIP LOCKED and protect completion with a lease token."],
+    decision: ["Store acceptance and its first work item in one transaction. Batch campaign-generated writes. Use SKIP LOCKED and lease tokens to claim and complete jobs."],
     rejected: ["A separate broker provides specialized routing and capacity, with an outbox and relay to coordinate writes."],
     consequence: ["Queue scans, retention, and dispatch load compete for database capacity. Measure that contention under realistic workloads."],
+  },
+  {
+    id: "ADR-008",
+    title: "Resumable campaign audience expansion",
+    context: ["Synchronous expansion for a five-million-target campaign threatens the API acceptance budget."],
+    decision: ["Persist the audience selector and revision, then expand in bounded ranges with durable checkpoints and unique delivery keys."],
+    rejected: ["Synchronous fan-out lengthens the API transaction. Provider-native broadcast limits uniform consent enforcement and per-target status."],
+    consequence: ["Internal fan-out provides restartable processing and evidence per target. Measure write capacity, queue throughput, and provider limits."],
+  },
+  {
+    id: "ADR-009",
+    title: "Dispatch-time consent and durable erasure",
+    context: ["Users may opt out or request erasure while a campaign is expanding, queued, or retrying."],
+    decision: ["Read current eligibility immediately before dispatch and run a durable erasure workflow for linked records and recoverable copies."],
+    rejected: ["Intake-only consent checks miss later opt-outs. Removing tokens alone leaves membership and dispatch history."],
+    consequence: ["Target opt-out enforcement within 60 seconds and erasure within 24 hours. Short backup retention constrains recovery."],
   },
 ];
