@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 1 | Push Notification SDK Architecture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #202124; background: #fff; }
+    main { max-width: 930px; margin: auto; padding: 2rem clamp(1rem, 5vw, 3rem) 4rem; }
+    h1, h2, h3 { line-height: 1.22; }
+    h1 { margin: .35rem 0 1rem; font-size: clamp(2rem, 5vw, 3.35rem); }
+    h2 { margin: 2.4rem 0 .8rem; }
+    h3 { margin-bottom: .35rem; }
+    .phase { margin: 0; font-weight: 650; }
+    nav { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-block: 1.5rem; border-block: 1px solid #c9c9c9; padding: .8rem 0; }
+    a { color: #154779; text-underline-offset: .15em; }
+    code { overflow-wrap: anywhere; font-size: .92em; }
+    table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+    th, td { padding: .55rem .65rem; border: 1px solid #c9c9c9; text-align: left; vertical-align: top; }
+    thead { background: #f0f0f0; }
+    .table { overflow-x: auto; }
+    .table table { min-width: 36rem; }
+    figure { margin: 1rem 0; }
+    figure img { display: block; width: min(100%, 41rem); height: auto; margin: auto; }
+    figcaption { margin-top: .75rem; }
+    article { border-top: 1px solid #d5d5d5; margin-top: 1.2rem; }
+    article p { margin: .4rem 0; }
+    @page { margin: 16mm; }
+    @media print {
+      body { font-size: 10pt; }
+      main { max-width: none; padding: 0; }
+      nav { display: none; }
+      h2, h3 { break-after: avoid; }
+      figure, article, tr { break-inside: avoid; }
+      #diagram { break-before: page; }
+      #components { break-before: page; }
+      figure img { width: auto; max-width: 100%; max-height: 212mm; }
+      .table { overflow: visible; }
+      .table table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+<header>
+  <p class="phase">Phase 1 · Architecture design</p>
+  <h1>Push Notification SDK Architecture</h1>
+  <p>A mobile SDK links Android and iOS installations to a multi-app notification platform. A customer server submits notifications and queries their status. The platform persists accepted requests and dispatches notifications through Firebase Cloud Messaging (FCM) and Apple Push Notification service (APNs).</p>
+</header>
+<nav aria-label="Report contents">
+  <a href="#requirements">Requirements</a>
+  <a href="#options">Options</a>
+  <a href="#diagram">Component diagram</a>
+  <a href="#components">Components</a>
+  <a href="#flows">Runtime flows</a>
+  <a href="#decisions">Decision records</a>
+  <a href="#review">Team review</a>
+  <a href="#references">References</a>
+</nav>
+
+<section id="requirements">
+  <h2>Scope and requirements</h2>
+  <p>The initial scope covers notifications addressed to users and their registered installations. Campaign analytics, an administrative portal, and topic broadcasts are outside the initial scope. The design distinguishes provider acceptance, the device receiving a notification, and the user opening it. The status API reports the evidence available for each event.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">ID</th><th scope="col">Functional requirement</th><th scope="col">Owning components</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">F1</th><td>Register and refresh Android and iOS installations, associate them with the authenticated user, and track notification opt-out.</td><td>Client SDK, API Gateway, Auth, Device Registry</td></tr>
+      <tr><th scope="row">F2</th><td>Accept a valid send request with a stable message ID. Treat a repeated request with the same app, key, and payload as the same operation.</td><td>Orchestrator, Status Store, Message Queue</td></tr>
+      <tr><th scope="row">F3</th><td>Report the current dispatch outcome for each target without exposing raw device tokens.</td><td>Orchestrator, Status Store</td></tr>
+      <tr><th scope="row">F4</th><td>Route jobs to the platform provider, retry temporary failures within the job's lifetime, and record terminal failures.</td><td>Workers, Retry / DLQ, FCM Adapter, APNs Adapter</td></tr>
+      <tr><th scope="row">F5</th><td>Record an open event for the originating installation and surface it separately from dispatch status.</td><td>Client SDK, Auth, Orchestrator, Status Store</td></tr>
+      <tr><th scope="row">F6</th><td>Keep API permissions and data scoped to the originating app. Keep provider credentials on the server.</td><td>API Gateway, Auth, Device Registry, Status Store, Secrets Vault</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Quality scenarios</h3>
+  <p>The thresholds below are design targets. Measurements require an implementation and a recorded workload, including request rate, fan-out, provider response times, and database configuration.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">ID</th><th scope="col">Scenario and acceptance evidence</th><th scope="col">Design response</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">QA1</th><td>During steady and burst traffic, the 95th-percentile latency of successful send acceptance should stay below 200 ms at the supported workload. Delay the fake provider independently and measure acceptance latency, acceptance errors, queue age, and dispatch throughput as worker count increases.</td><td>Asynchronous dispatch, worker replicas, urgent job priority. ADR-001, ADR-002, ADR-007.</td></tr>
+      <tr><th scope="row">QA2</th><td>Interrupt the API before and after commit, interrupt workers before and after provider acceptance, and simulate throttling. Accepted jobs should remain recoverable or reach a recorded terminal state. In a controlled provider simulation, target fewer than 0.1% duplicate acceptances among jobs accepted at least once. Record ambiguous outcomes separately.</td><td>Atomic acceptance, expiring leases, bounded retries, duplicate controls, and a dead-letter record. ADR-004, ADR-007.</td></tr>
+      <tr><th scope="row">QA3</th><td>Add a fake provider. Its routing registration and adapter tests should suffice, with the dispatch workflow and acceptance API requiring no changes.</td><td>Provider interface and normalized outcomes. ADR-003.</td></tr>
+      <tr><th scope="row">QA4</th><td>Compare otherwise identical release builds with and without the SDK on each platform. Target an increase below 500 KB in package size and below 100 ms in the median cold start time. Record device and build settings and run repeated cold starts.</td><td>Thin native SDKs. ADR-006.</td></tr>
+      <tr><th scope="row">QA5</th><td>Use credentials for one app to attempt access to another app's device registration or notification status. Access must fail. Rotate a test API key and verify the overlap and revocation windows. Inspect release packages and logs for provider credentials.</td><td>App-scoped authorization, server-only vault, separate client credentials. ADR-005.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="options">
+  <h2>Architecture options</h2>
+  <p><strong>A. Modular monolith with background workers.</strong> The API and worker roles run the same codebase and data model. Deploy worker replicas independently as needed. Logical modules own their interfaces and tables. Registry, send acceptance, and queue persistence use the same PostgreSQL instance.</p>
+  <p><strong>B. Microservices.</strong> Device, Ingest, Dispatch, and Analytics run as independently deployed services. Each owns its data. Sending work across service boundaries requires a durable message handoff and a reconciliation strategy.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Criterion</th><th scope="col">A · Modular monolith</th><th scope="col">B · Microservices</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Scaling and latency · QA1</th><td>Worker capacity can grow without adding request-path network calls. Queue and API traffic compete for database capacity.</td><td>Each service can scale independently. Synchronous service calls and serialization can add latency to acceptance.</td></tr>
+      <tr><th scope="row">Consistency and recovery · QA2</th><td>One transaction records acceptance and work. A database outage can stall both roles.</td><td>Service boundaries can contain some failures, such as an analytics outage. Distributed state requires explicit handling of delayed, duplicated, and failed handoffs.</td></tr>
+      <tr><th scope="row">Extensibility · QA3</th><td>New provider logic stays behind an adapter. Enforcing module ownership takes discipline.</td><td>A provider integration can also live behind an adapter. Independent releases add value when a team owns and deploys Dispatch separately.</td></tr>
+      <tr><th scope="row">Security and operations · QA5</th><td>Fewer deployment units and interservice credentials. The roles still need distinct database and vault permissions.</td><td>Finer process and data isolation. More service identities, versioned contracts, monitoring, and incident coordination.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Selection.</strong> Start with A. It provides independent scaling for dispatch and atomic acceptance with fewer deployment dependencies. Revisit B if load tests show persistent database contention after tuning, or if Dispatch or Analytics needs independent ownership or stronger failure isolation.</p>
+</section>
+
+<section id="diagram">
+  <h2>Component diagram</h2>
+  <figure>
+    <a href="components.svg"><img src="components.svg" alt="Component diagram linking the customer backend and mobile SDK through the API and PostgreSQL queue to worker adapters for FCM and APNs."></a>
+    <figcaption>The filled diamond denotes composition. Solid arrows denote dependencies or data exchange. Dashed arrows with hollow heads denote interface implementation. Dotted lines depict native token and notification exchange with the platform providers. API and worker groups are runtime roles of the same application. Shared modules can be called within either process.</figcaption>
+  </figure>
+  <p><a href="components.svg">Open the scalable diagram</a> · <a href="components.dot">Download the Graphviz source</a></p>
+</section>
+
+<section id="components">
+  <h2>Component responsibilities</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Component</th><th scope="col">Responsibility and interface</th><th scope="col">Trace</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Host App</th><td>Embeds and initializes the SDK, supplies a user session, and handles app-specific behavior when a notification is opened.</td><td>F1, F5</td></tr>
+      <tr><th scope="row">Client SDK</th><td>Uses Kotlin on Android and Swift on iOS. Requests permission, handles native token changes and notification callbacks, and calls the platform API over HTTPS.</td><td>F1, F5, QA4</td></tr>
+      <tr><th scope="row">Customer API</th><td>External customer backend. Sends authenticated requests with a caller-provided idempotency key and queries message status.</td><td>F2, F3</td></tr>
+      <tr><th scope="row">API Gateway</th><td>Public HTTPS boundary. Applies request limits and routes operations after Auth verifies identity, app, and permissions.</td><td>F1–F3, F5, F6, QA1</td></tr>
+      <tr><th scope="row">Auth</th><td>Validates an app-scoped customer API key or a short-lived client credential. Passes verified identity and permissions to the selected module.</td><td>F6, QA5</td></tr>
+      <tr><th scope="row">Secrets Vault</th><td>Stores server credentials and rotation material. Allows only the authorized server role to retrieve each secret.</td><td>F6, QA5</td></tr>
+      <tr><th scope="row">Device Registry</th><td>Upserts registrations, resolves active targets by app and user, and invalidates the specific token version rejected by a provider.</td><td>F1, F4, F6</td></tr>
+      <tr><th scope="row">Device Records</th><td>PostgreSQL records containing app, user, platform, installation, current provider token, token revision, and consent state.</td><td>F1, F6</td></tr>
+      <tr><th scope="row">Orchestrator</th><td>Validates send requests, resolves devices, deduplicates acceptance, and records the message plus delivery jobs. Handles scoped status reads and open-event writes.</td><td>F2, F3, F5</td></tr>
+      <tr><th scope="row">Status Store</th><td>PostgreSQL records for acceptance, outcomes per target, and open events. Exposes aggregated results and safe reason codes to the customer.</td><td>F2, F3, F5, QA2</td></tr>
+      <tr><th scope="row">Message Queue</th><td>Durable PostgreSQL jobs with priority, readiness time, retries, and expiring worker leases. One job tracks one notification to one target installation.</td><td>F2, F4, QA1, QA2</td></tr>
+      <tr><th scope="row">Workers</th><td>Claim ready jobs, recheck registration eligibility, dispatch through an adapter, and record the outcome before acknowledging completion.</td><td>F4, QA1–QA3</td></tr>
+      <tr><th scope="row">Retry / DLQ</th><td>Reschedules temporary failures, disables invalid registrations, and records final failures and retry exhaustion in a durable dead-letter area.</td><td>F4, QA2</td></tr>
+      <tr><th scope="row">IPushProvider</th><td>Contract for sending a normalized message and returning an accepted, retryable, permanent, invalid-token, or ambiguous outcome.</td><td>F4, QA3</td></tr>
+      <tr><th scope="row">FCM Adapter</th><td>Converts Android payloads, authenticates to the FCM HTTP v1 API using OAuth 2.0, and maps provider responses to internal outcomes.</td><td>F4, QA3, QA5</td></tr>
+      <tr><th scope="row">APNs Adapter</th><td>Converts iOS payloads, uses HTTP/2 with an APNs token, and maps provider response reasons to internal outcomes.</td><td>F4, QA3, QA5</td></tr>
+      <tr><th scope="row">FCM</th><td>External Android provider. Accepts the platform's request and handles delivery to the device under its own policies.</td><td>F4</td></tr>
+      <tr><th scope="row">APNs</th><td>External iOS provider. Accepts the platform's request and attempts delivery subject to device availability and notification expiry.</td><td>F4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="flows">
+  <h2>Runtime flows</h2>
+  <h3>Register an installation</h3>
+  <p>The SDK obtains its provider token through the native platform APIs. It submits the token and installation metadata to <code>POST /v1/device-registrations</code>. A short-lived credential issued through the host's authenticated session binds the request to the app and user. The Device Registry replaces older token revisions. Workers check current eligibility before sending. The platform cannot recall a message already accepted by a provider.</p>
+  <h3>Accept a notification</h3>
+  <p>The customer calls <code>POST /v1/notifications</code> with an <code>Idempotency-Key</code> header. The Orchestrator validates the payload and checks for an earlier submission before resolving current installations. A unique app-and-key constraint and a stored request fingerprint resolve concurrent and repeated submissions. The same key and payload return the original message ID. Reusing the key with a different payload yields <code>409 Conflict</code>. A request with no eligible installation is rejected before acceptance. The platform returns <code>202 Accepted</code> with a message ID and status URL after the transaction commits. The <a href="#r1">HTTP standard</a> defines this as acceptance for processing.</p>
+  <h3>Dispatch and recover</h3>
+  <p>Workers claim ready rows in a short locking transaction. Each claim assigns a time-limited lease and a new lease token. The provider call happens after the transaction completes. The outcome transaction updates status and the job only if the lease token still matches. This guards against late writes by an expired worker. If the provider accepted a request before the worker crashed or timed out, reclaiming the job can still produce a duplicate provider acceptance.</p>
+  <p>Urgent jobs are preferred among ready jobs. Ageing protects ordinary jobs when urgent traffic persists. Temporary failures use exponential backoff with jitter and respect a provider's retry guidance. Attempts stop at the job's limit or expiry. Terminal failures and exhausted jobs become durable dead-letter records with a reason. The adapters validate serialized payloads against provider limits and map provider errors before the worker updates status or the registry. <a href="#r2">FCM guidance</a> · <a href="#r4">APNs responses</a></p>
+  <h3>Read status and record opens</h3>
+  <p>External customers query <code>GET /v1/notifications/{messageId}</code>. The API reports pending, provider-accepted, or failed targets and aggregates mixed outcomes. A provider acceptance is separate from evidence of device receipt. The SDK calls <code>POST /v1/notification-opens</code> after the user opens a correlated notification. Authorization checks the app, user, and installation. Repeated open-event submissions are deduplicated by event ID.</p>
+</section>
+
+<section id="decisions">
+  <h2>Architecture decision records</h2>
+  <p>These decisions define the Phase 1 design. Implementation and measurement remain future work.</p>
+  <article id="adr-001">
+    <h3>ADR-001 · Modular monolith with separate runtime roles</h3>
+    <p><strong>Context.</strong> The dispatch workload scales independently from the acceptance API. Both need a consistent record of messages and jobs.</p>
+    <p><strong>Decision.</strong> Use one codebase with API and worker roles. Keep writes behind module-owned interfaces and replicate workers as needed.</p>
+    <p><strong>Alternative and consequences.</strong> Independent microservices offer stronger deployment isolation. The chosen design keeps acceptance in one transaction at the cost of shared database capacity and less runtime isolation between modules.</p>
+  </article>
+  <article id="adr-002">
+    <h3>ADR-002 · Synchronous acceptance and asynchronous dispatch</h3>
+    <p><strong>Context.</strong> Provider latency and quotas vary. Urgent notifications should spend little time in the queue.</p>
+    <p><strong>Decision.</strong> Persist acceptance before returning HTTP 202. Dispatch separately through one logical priority queue. Monitor queue age by priority.</p>
+    <p><strong>Alternative and consequences.</strong> Inline sending couples response time to the providers. Separate urgent queues simplify isolation but add operational overhead. A shared queue needs ageing to control starvation and provides status through a separate resource.</p>
+  </article>
+  <article id="adr-003">
+    <h3>ADR-003 · Provider adapters behind IPushProvider</h3>
+    <p><strong>Context.</strong> FCM and APNs differ in payload, authentication, and error semantics.</p>
+    <p><strong>Decision.</strong> Route Android jobs to FCM HTTP v1 and iOS jobs to APNs. Translate message formats and responses in their respective adapters. Use the same interface for test doubles.</p>
+    <p><strong>Alternative and consequences.</strong> Embedding provider cases in the Worker is simpler initially but expands its change surface. The shared contract enables isolated testing and extension. Provider features that fall outside the contract require an explicit design decision. <a href="#r3">FCM HTTP v1</a> · <a href="#r5">APNs requests</a></p>
+  </article>
+  <article id="adr-004">
+    <h3>ADR-004 · At-least-once processing with bounded retries</h3>
+    <p><strong>Context.</strong> Workers can fail between sending a message and committing the outcome. Providers and mobile operating systems control device delivery.</p>
+    <p><strong>Decision.</strong> Reclaim expired leases, deduplicate accepted requests by app and key, identify jobs by message and installation, and bound retries with a deadline. Record final failure reasons.</p>
+    <p><strong>Alternative and consequences.</strong> A single attempt limits accidental repeats but leaves temporary failures unrecoverable. Exactly-once delivery would require a guarantee across boundaries the platform cannot coordinate. Retries improve recovery and leave a residual possibility of duplicate provider acceptance.</p>
+  </article>
+  <article id="adr-005">
+    <h3>ADR-005 · App-scoped identity and a server-side vault</h3>
+    <p><strong>Context.</strong> The platform serves several apps and handles separate FCM and APNs credentials.</p>
+    <p><strong>Decision.</strong> Use scoped keys for customer backends and short-lived user credentials for the SDK. Apply app scope in data lookups and writes. Keep provider credentials in a vault and authorize access by server role. Rotate customer keys with a bounded overlap.</p>
+    <p><strong>Alternative and consequences.</strong> Shared app keys or provider keys packaged in mobile apps simplify setup and increase the impact of a leak. Scoped credentials reduce that impact and require key lifecycle management, secure logging, and role-based access tests.</p>
+  </article>
+  <article id="adr-006">
+    <h3>ADR-006 · Thin native SDKs</h3>
+    <p><strong>Context.</strong> SDK integration adds dependencies and startup work to both mobile apps. The SDK must receive native lifecycle and notification callbacks.</p>
+    <p><strong>Decision.</strong> Implement the Android SDK in Kotlin and the iOS SDK in Swift. Keep registration, permissions, native callbacks, and open reporting on the device. Centralize retries, routing, and status on the server.</p>
+    <p><strong>Alternative and consequences.</strong> Rich clients offer more offline behavior and require app releases to change dispatch policy. Thin clients reduce cross-platform policy drift. They still need platform-specific tests and active connectivity for registration and event reporting.</p>
+  </article>
+  <article id="adr-007">
+    <h3>ADR-007 · PostgreSQL for acceptance and the job queue</h3>
+    <p><strong>Context.</strong> A failure between a status write and a separate queue write could leave an accepted message without dispatch work.</p>
+    <p><strong>Decision.</strong> Store status and job rows in one PostgreSQL transaction. Workers use <code>FOR UPDATE SKIP LOCKED</code> only to claim eligible jobs. Use leases to recover claims and keep provider calls outside database transactions. <a href="#r6">PostgreSQL locking documentation</a></p>
+    <p><strong>Alternative and consequences.</strong> A dedicated broker offers queue-specific throughput and routing. A durable outbox and a relay would be needed to coordinate publication with database writes. The database queue simplifies initial consistency and introduces shared capacity, polling, retention, and indexing costs. <a href="#r7">Transactional outbox pattern</a></p>
+  </article>
+</section>
+
+<section id="review">
+  <h2>Team review</h2>
+  <p>The repository history records SArshiaK's initial architecture and Mermaid view and Matin Ghanbari's initial root README. This history documents those commits. The full team roster and each member's participation in the Phase 1 design review are still to be confirmed by the team.</p>
+  <p>Open design parameters for review include supported peak traffic and fan-out, message expiry and lifetimes for stored data, and the server implementation environment.</p>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ol>
+    <li id="r1"><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-202-accepted">RFC 9110 §15.3.3 · 202 Accepted</a></li>
+    <li id="r2"><a href="https://firebase.google.com/docs/cloud-messaging/error-codes">Firebase · FCM error codes and payload limits</a></li>
+    <li id="r3"><a href="https://firebase.google.com/docs/cloud-messaging/send/v1-api">Firebase · Sending with the FCM HTTP v1 API</a></li>
+    <li id="r4"><a href="https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns">Apple · Handling notification responses from APNs</a></li>
+    <li id="r5"><a href="https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns">Apple · Sending notification requests to APNs</a></li>
+    <li id="r6"><a href="https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL · SELECT locking clause</a></li>
+    <li id="r7"><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS Prescriptive Guidance · Transactional outbox pattern</a></li>
+  </ol>
+</section>
+</main>
+</body>
+</html>

@@ -1,8 +1,8 @@
-# استودیوی معماری
+# Architecture Studio
 
-نمایش تعاملی دیاگرام مؤلفه‌ها، مقایسهٔ گزینه‌های معماری و مرور تصمیم‌های طراحی. گزارش تحویل هر فاز در [پوشهٔ مستندات](../docs/) قرار دارد.
+An interactive walkthrough of the component diagram, architecture options, component responsibilities, and decision records. The [Phase 1 report](../docs/phase-1/index.html) contains the detailed design and the delivery diagram.
 
-## اجرا و بررسی
+## Run and verify
 
 ```sh
 npm ci
@@ -11,4 +11,4 @@ npm run lint
 npm run build
 ```
 
-کد رابط در `src/`، فایل‌های عمومی در `public/` و راهنمای طراحی رابط در [design-system](design-system/) قرار دارند.
+The interface source is in `src/`. Static assets are in `public/` and the interface design guide is in [design-system](design-system/).

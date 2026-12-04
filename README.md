@@ -1,16 +1,19 @@
-# معماری سامانهٔ اعلان پوش برای موبایل
+# Push Notification SDK Architecture
 
-طرح یک سرویس چنداپی برای ارسال اعلان به اندروید و iOS. سرور مشتری درخواست ارسال را ثبت می‌کند. سامانه پس از پذیرش درخواست، ارسال به FCM یا APNs را در پس‌زمینه پیگیری می‌کند.
+A mobile SDK and a multi-app notification platform for Android and iOS. The customer backend submits a notification request. The platform records acceptance and dispatches the notification through FCM or APNs in the background.
 
-| مسیر | محتوا |
+| Path | Contents |
 | --- | --- |
-| [docs](docs/) | گزارش‌ها و دیاگرام‌های معماری هر فاز |
-| [studio](studio/) | نمایش تعاملی معماری با React، TypeScript و Vite |
-| [studio/design-system](studio/design-system/) | راهنمای طراحی رابط استودیو |
+| [docs](docs/) | Phase reports and component diagrams |
+| [studio](studio/) | Interactive architecture walkthrough |
+| [studio/design-system](studio/design-system/) | Studio interface design guide |
 
-تگ هر فاز روی کامیت تحویل همان فاز قرار می‌گیرد. نام‌گذاری به‌ترتیب `phase-1`، `phase-2` و به همین صورت ادامه پیدا می‌کند.
+## Phase releases
 
-## اجرای استودیو
+- `phase-1` — Architecture design and documentation. Open [the Phase 1 report](docs/phase-1/index.html) locally to read it with its diagram.
+- Create `phase-2` and later tags on each phase's delivery commit.
+
+## Run the studio
 
 ```sh
 cd studio
