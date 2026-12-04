@@ -1,5 +1,6 @@
 # Project documentation
 
+- [Phase 0 requirements report](phase-0/requirements.pdf) ? Original Persian PDF covering scope, backlog priorities, quality targets, risks, and acceptance criteria.
 - [Phase 1 report](phase-1/index.html) — Requirements, quality scenarios, architecture options, component responsibilities, and seven decision records.
 - [Component diagram](phase-1/components.svg) — Scalable export. The [Graphviz source](phase-1/components.dot) is editable.
 

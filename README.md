@@ -10,6 +10,7 @@ A mobile SDK and a multi-app notification platform for Android and iOS. The cust
 
 ## Phase releases
 
+- `phase-0` ? Problem definition and requirements analysis. [Original report in Persian](docs/phase-0/requirements.pdf).
 - `phase-1` — Architecture design and documentation. Open [the Phase 1 report](docs/phase-1/index.html) locally to read it with its diagram.
 - Create `phase-2` and later tags on each phase's delivery commit.
 
