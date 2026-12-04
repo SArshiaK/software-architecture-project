@@ -14,9 +14,11 @@ digraph NotificationPlatform {
 
   subgraph cluster_server {
     label="Notification platform";
+    labeljust=r;
     color="#71717a";
     subgraph cluster_ingest {
       label="API and shared modules";
+      labeljust=r;
       color="#a1a1aa";
       gateway [label="API Gateway"];
       auth [label="Auth"];
@@ -25,6 +27,7 @@ digraph NotificationPlatform {
     }
     subgraph cluster_dispatch {
       label="Worker role";
+      labeljust=l;
       color="#a1a1aa";
       workers [label="Workers"];
       retry [label="Retry / DLQ"];
@@ -40,6 +43,7 @@ digraph NotificationPlatform {
     }
     subgraph cluster_db {
       label="PostgreSQL";
+      labeljust=l;
       color="#a1a1aa";
       queue [label="Message Queue", shape=cylinder];
       status [label="Status Store", shape=cylinder];
