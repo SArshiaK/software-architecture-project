@@ -10,17 +10,18 @@ A mobile SDK and a multi-app notification platform for Android and iOS. The cust
 
 ## Phase releases
 
-Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1/architecture-v3.zip) from the [deliverables folder](deliverables/).
+Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1/architecture-v4.zip) from the [deliverables folder](deliverables/).
 
 - `phase-0` - Problem definition and requirements analysis. [Original report in Persian](docs/phase-0/requirements.pdf).
 - `phase-1` - Original architecture design and documentation.
 - `phase-1-v2` - Architecture revision aligned with Phase 0.
 - `phase-1-v3` - Detailed component diagram, embedded legend, and interface contracts. See the [Phase 1 report](docs/phase-1/index.html).
+- `phase-1-v4` - Cleaner diagram layout and live studio. [https://sarshiak.github.io/software-architecture-project/](https://sarshiak.github.io/software-architecture-project/)
 - Create `phase-2` and later tags on each phase's delivery commit.
 
 ## Live studio
 
-After the first successful deploy: [https://SArshiaK.github.io/software-architecture-project/](https://SArshiaK.github.io/software-architecture-project/)
+Live studio: [https://sarshiak.github.io/software-architecture-project/](https://sarshiak.github.io/software-architecture-project/)
 
 In the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
