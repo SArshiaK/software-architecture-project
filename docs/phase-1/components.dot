@@ -1,0 +1,74 @@
+digraph NotificationPlatform {
+  graph [rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.38, ranksep=0.8, fontname="Arial", fontsize=15, labelloc=t];
+  node [shape=component, style=filled, fillcolor="#f4f4f4", color="#3f3f46", fontname="Arial", fontsize=12, margin="0.13,0.10"];
+  edge [color="#52525b", fontname="Arial", fontsize=9, arrowsize=0.65];
+
+  subgraph cluster_mobile {
+    label="Mobile app";
+    color="#a1a1aa";
+    host [label="Host App"];
+    sdk [label="Client SDK\nKotlin / Swift"];
+    host -> sdk [label="embeds", arrowhead=none, arrowtail=diamond, dir=back];
+  }
+  customer [label="Customer API", shape=box, style="dashed,filled"];
+
+  subgraph cluster_server {
+    label="Notification platform";
+    color="#71717a";
+    subgraph cluster_ingest {
+      label="API and shared modules";
+      color="#a1a1aa";
+      gateway [label="API Gateway"];
+      auth [label="Auth"];
+      registry [label="Device Registry"];
+      orchestrator [label="Orchestrator"];
+    }
+    subgraph cluster_dispatch {
+      label="Worker role";
+      color="#a1a1aa";
+      workers [label="Workers"];
+      retry [label="Retry / DLQ"];
+      port [label="interface\nIPushProvider", shape=box, style="rounded,filled"];
+      fcm_adapter [label="FCM Adapter"];
+      apns_adapter [label="APNs Adapter"];
+      workers -> retry [label="classify / reschedule"];
+      workers -> port [label="uses"];
+      fcm_adapter -> port [label="implements", style=dashed, arrowhead=empty, constraint=false];
+      apns_adapter -> port [label="implements", style=dashed, arrowhead=empty, constraint=false];
+      port -> fcm_adapter [style=invis];
+      port -> apns_adapter [style=invis];
+    }
+    subgraph cluster_db {
+      label="PostgreSQL";
+      color="#a1a1aa";
+      queue [label="Message Queue", shape=cylinder];
+      status [label="Status Store", shape=cylinder];
+      devices [label="Device Records", shape=cylinder];
+    }
+    vault [label="Secrets Vault"];
+
+    gateway -> auth [label="authorize"];
+    gateway -> registry [label="register"];
+    gateway -> orchestrator [label="send / status / open"];
+    auth -> vault [label="auth secrets"];
+    orchestrator -> registry [label="resolve devices", constraint=false];
+    orchestrator -> status [label="read / write"];
+    orchestrator -> queue [label="enqueue"];
+    registry -> devices [label="read / write"];
+    queue -> workers [label="claim / ack", dir=both];
+    workers -> status [label="write result", constraint=false];
+    retry -> registry [label="invalidate token", constraint=false];
+    retry -> queue [label="retry / dead-letter", constraint=false];
+    fcm_adapter -> vault [label="credentials", constraint=false];
+    apns_adapter -> vault [label="credentials", constraint=false];
+  }
+  fcm [label="FCM", shape=box, style="dashed,filled"];
+  apns [label="APNs", shape=box, style="dashed,filled"];
+
+  customer -> gateway [label="HTTPS"];
+  sdk -> gateway [label="HTTPS"];
+  fcm_adapter -> fcm [label="HTTP v1"];
+  apns_adapter -> apns [label="HTTP/2 + JWT"];
+  fcm -> sdk [style=dotted, dir=both, constraint=false];
+  apns -> sdk [style=dotted, dir=both, constraint=false];
+}
