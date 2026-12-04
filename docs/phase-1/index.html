@@ -46,7 +46,7 @@
 <header>
   <p class="phase">Phase 1 · Architecture design</p>
   <h1>Push Notification SDK Architecture</h1>
-  <p>A mobile SDK links Android and iOS installations to a multi-app notification platform. A customer server submits notifications and queries their status. The platform persists accepted requests and dispatches notifications through Firebase Cloud Messaging (FCM) and Apple Push Notification service (APNs).</p>
+  <p>A mobile SDK links Android and iOS installations to a multi-app notification platform. A customer server submits single-target or campaign requests and queries their status. The platform persists accepted work and dispatches notifications through Firebase Cloud Messaging (FCM) and Apple Push Notification service (APNs).</p>
 </header>
 <nav aria-label="Report contents">
   <a href="#requirements">Requirements</a>
@@ -55,47 +55,52 @@
   <a href="#components">Components</a>
   <a href="#flows">Runtime flows</a>
   <a href="#decisions">Decision records</a>
+  <a href="#traceability">Phase 0 traceability</a>
   <a href="#review">Team review</a>
   <a href="#references">References</a>
 </nav>
 
 <section id="requirements">
   <h2>Scope and requirements</h2>
-  <p>The initial scope covers notifications addressed to users and their registered installations. Campaign analytics, an administrative portal, and topic broadcasts are outside the initial scope. The design distinguishes provider acceptance, the device receiving a notification, and the user opening it. The status API reports the evidence available for each event.</p>
+  <p>The <a href="../phase-0/requirements.pdf">Phase 0 requirements report</a> is the baseline. The first implementation increment covers its Must items: app setup, consent and registration, single-user or device sends, provider setup, scoped authorization, status, and retries. This architecture also defines paths for the Should items that affect the design, including group and topic sends, targeting by tag, opt-outs, event analytics, rich notifications, and provider extension. The initial platform supports Android 8.0+ and iOS 15+.</p>
+  <p>The notification status model distinguishes provider acceptance, observed device receipt, and an observed open or action. Receipt is reported when the platform integration supplies evidence. The authenticated API provides message and campaign summaries. The full campaign dashboard, scheduling, templates, and quiet hours remain optional later work.</p>
   <div class="table"><table>
     <thead><tr><th scope="col">ID</th><th scope="col">Functional requirement</th><th scope="col">Owning components</th></tr></thead>
     <tbody>
-      <tr><th scope="row">F1</th><td>Register and refresh Android and iOS installations, associate them with the authenticated user, and track notification opt-out.</td><td>Client SDK, API Gateway, Auth, Device Registry</td></tr>
-      <tr><th scope="row">F2</th><td>Accept a valid send request with a stable message ID. Treat a repeated request with the same app, key, and payload as the same operation.</td><td>Orchestrator, Status Store, Message Queue</td></tr>
-      <tr><th scope="row">F3</th><td>Report the current dispatch outcome for each target without exposing raw device tokens.</td><td>Orchestrator, Status Store</td></tr>
-      <tr><th scope="row">F4</th><td>Route jobs to the platform provider, retry temporary failures within the job's lifetime, and record terminal failures.</td><td>Workers, Retry / DLQ, FCM Adapter, APNs Adapter</td></tr>
-      <tr><th scope="row">F5</th><td>Record an open event for the originating installation and surface it separately from dispatch status.</td><td>Client SDK, Auth, Orchestrator, Status Store</td></tr>
-      <tr><th scope="row">F6</th><td>Keep API permissions and data scoped to the originating app. Keep provider credentials on the server.</td><td>API Gateway, Auth, Device Registry, Status Store, Secrets Vault</td></tr>
+      <tr id="f1"><th scope="row">F1</th><td>Provision an app, request consent, and bind a registered Android or iOS installation to the authenticated user. Refresh tokens and prevent registration while permission is denied.</td><td>Client SDK, API Gateway, Auth, Device Registry</td></tr>
+      <tr id="f2"><th scope="row">F2</th><td>Accept a single-user or device request with a stable message ID. Repeated submissions with the same app, key, and payload refer to the same operation.</td><td>Orchestrator, Status Store, Message Queue</td></tr>
+      <tr id="f3"><th scope="row">F3</th><td>Report dispatch outcomes, observed receipts, and opens without exposing raw tokens. Provide aggregate message and campaign counts.</td><td>Orchestrator, Status Store</td></tr>
+      <tr id="f4"><th scope="row">F4</th><td>Route jobs to the platform provider, retry temporary failures within the job lifetime, retire invalid tokens, and record terminal failures.</td><td>Workers, Retry / DLQ, FCM Adapter, APNs Adapter</td></tr>
+      <tr id="f5"><th scope="row">F5</th><td>Handle supported receipt and user-action callbacks. Normalize rich payload fields, validate deep links in the host app, and deduplicate events by installation and event ID.</td><td>Host App, Client SDK, Auth, Orchestrator, Status Store, provider adapters</td></tr>
+      <tr id="f6"><th scope="row">F6</th><td>Keep permissions and data scoped to the originating app. Configure per-app provider credentials securely, and rotate server API keys within the Phase 0 revocation target.</td><td>API Gateway, Auth, Device Registry, Status Store, Secrets Vault</td></tr>
+      <tr id="f7"><th scope="row">F7</th><td>Accept bulk requests by recipient group, topic, or tag. Expand them in resumable batches using app-scoped membership and recheck consent before dispatch.</td><td>Orchestrator, Device Registry, Campaign Expansion, Message Queue, Workers</td></tr>
+      <tr id="f8"><th scope="row">F8</th><td>Apply app- and topic-level opt-outs within 60 seconds. Complete deletion of platform-controlled user tokens and identifiers within 24 hours.</td><td>Client SDK, API Gateway, Auth, Device Registry, Privacy Workflow, Workers, Status Store</td></tr>
+      <tr id="f9"><th scope="row">F9</th><td>Add a provider through its adapter and routing configuration while keeping the dispatch workflow stable.</td><td>Workers, IPushProvider, provider adapters</td></tr>
     </tbody>
   </table></div>
 
   <h3>Quality scenarios</h3>
-  <p>The thresholds below are design targets. Measurements require an implementation and a recorded workload, including request rate, fan-out, provider response times, and database configuration.</p>
+  <p>These are Phase 0 design targets. Use a fixed test dataset and scripted providers for load and fault tests. Record infrastructure, database configuration, provider latency and quotas, background traffic, and worker counts. Real-device tests cover the supported mobile behavior at smaller scale.</p>
   <div class="table"><table>
     <thead><tr><th scope="col">ID</th><th scope="col">Scenario and acceptance evidence</th><th scope="col">Design response</th></tr></thead>
     <tbody>
-      <tr><th scope="row">QA1</th><td>During steady and burst traffic, the 95th-percentile latency of successful send acceptance should stay below 200 ms at the supported workload. Delay the fake provider independently and measure acceptance latency, acceptance errors, queue age, and dispatch throughput as worker count increases.</td><td>Asynchronous dispatch, worker replicas, urgent job priority. ADR-001, ADR-002, ADR-007.</td></tr>
-      <tr><th scope="row">QA2</th><td>Interrupt the API before and after commit, interrupt workers before and after provider acceptance, and simulate throttling. Accepted jobs should remain recoverable or reach a recorded terminal state. In a controlled provider simulation, target fewer than 0.1% duplicate acceptances among jobs accepted at least once. Record ambiguous outcomes separately.</td><td>Atomic acceptance, expiring leases, bounded retries, duplicate controls, and a dead-letter record. ADR-004, ADR-007.</td></tr>
-      <tr><th scope="row">QA3</th><td>Add a fake provider. Its routing registration and adapter tests should suffice, with the dispatch workflow and acceptance API requiring no changes.</td><td>Provider interface and normalized outcomes. ADR-003.</td></tr>
-      <tr><th scope="row">QA4</th><td>Compare otherwise identical release builds with and without the SDK on each platform. Target an increase below 500 KB in package size and below 100 ms in the median cold start time. Record device and build settings and run repeated cold starts.</td><td>Thin native SDKs. ADR-006.</td></tr>
-      <tr><th scope="row">QA5</th><td>Use credentials for one app to attempt access to another app's device registration or notification status. Access must fail. Rotate a test API key and verify the overlap and revocation windows. Inspect release packages and logs for provider credentials.</td><td>App-scoped authorization, server-only vault, separate client credentials. ADR-005.</td></tr>
+      <tr id="qa1"><th scope="row">QA1</th><td>With 10 million registered installations and ongoing background traffic, accept a 5-million-target campaign. From HTTP 202, target first provider acceptance for at least 95% of the fixed eligible audience within 10 minutes, about 8,000 accepted targets/s over that window. Count unique targets, excluding retries from the numerator. Keep send API p95 below 200 ms during the burst and target at least 1.8x throughput when doubling workers under comparable conditions. AC6 also specifies a separate 1-million-topic-member trial with a mock provider. Use the same 10-minute ceiling for that trial and report its observed latency separately.</td><td>Checkpointed fan-out, bounded queue writes, independent worker pools, provider-aware limits. ADR-001, ADR-002, ADR-007, ADR-008.</td></tr>
+      <tr id="qa2"><th scope="row">QA2</th><td>Simulate provider failures or timeouts for 15 minutes and kill a worker during the outage. Every accepted notification and materialized target must remain traceable until completion or a recorded terminal outcome. With a TTL that permits recovery, target at least 99.9% provider acceptance for the eligible, non-canceled test workload after recovery, fewer than 0.1% duplicate acceptances among targets accepted at least once, and status visibility within 5 seconds of the observed provider result. Inject failure after provider acceptance separately to measure ambiguous retries.</td><td>Atomic acceptance and checkpoints, expiring leases, bounded retries, duplicate controls, dead-letter records. ADR-004, ADR-007, ADR-008.</td></tr>
+      <tr id="qa3"><th scope="row">QA3</th><td>Add and register a fake provider. Target an integration effort of at most three person-days for a developer familiar with the system. Check that the dispatcher and existing adapters need zero source changes and the existing contract tests still pass.</td><td>Provider interface and normalized outcomes. ADR-003.</td></tr>
+      <tr id="qa4"><th scope="row">QA4</th><td>At the Phase 0 normal load of 1,000 requests/s, target p95 at or below 1 second from a transactional API request to provider acceptance. On mid-range Android and iOS devices, compare matched release builds with and without the SDK. Target at most 500 KB package growth and 100 ms additional cold-start time, with the median delta reported over repeated cold starts.</td><td>Reserved urgent workers and admission control, thin SDKs initialized off the UI thread. ADR-002, ADR-006, ADR-008.</td></tr>
+      <tr id="qa5"><th scope="row">QA5</th><td>Reject every missing-credential or cross-app request in the security suite with 401 or 403. Require TLS, encrypt stored tokens, revoke a rotated old key within 1 minute without planned downtime, stop newly initiated sends after an opt-out within 1 minute, and remove platform-controlled tokens and identifiers within 24 hours. Test a retry, an in-flight expansion, and a backup restore in the erasure scenario.</td><td>App-scoped authorization, server-only secrets, encrypted records, consent checks, and durable erasure. ADR-005, ADR-009.</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section id="options">
   <h2>Architecture options</h2>
-  <p><strong>A. Modular monolith with background workers.</strong> The API and worker roles run the same codebase and data model. Deploy worker replicas independently as needed. Logical modules own their interfaces and tables. Registry, send acceptance, and queue persistence use the same PostgreSQL instance.</p>
+  <p><strong>A. Modular monolith with background workers.</strong> The API and worker roles run the same codebase and data model. Scale the expansion, privacy, and dispatch worker roles independently as needed. Logical modules own their interfaces and tables. Registry, send acceptance, and queue persistence use the same PostgreSQL instance.</p>
   <p><strong>B. Microservices.</strong> Device, Ingest, Dispatch, and Analytics run as independently deployed services. Each owns its data. Sending work across service boundaries requires a durable message handoff and a reconciliation strategy.</p>
   <div class="table"><table>
     <thead><tr><th scope="col">Criterion</th><th scope="col">A · Modular monolith</th><th scope="col">B · Microservices</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Scaling and latency · QA1</th><td>Worker capacity can grow without adding request-path network calls. Queue and API traffic compete for database capacity.</td><td>Each service can scale independently. Synchronous service calls and serialization can add latency to acceptance.</td></tr>
+      <tr><th scope="row">Scaling and latency · QA1</th><td>Worker capacity can grow without adding request-path network calls. Campaign staging and worker pools absorb bursts. Workers and API traffic still compete for database capacity.</td><td>Each service can scale independently. Synchronous service calls and serialization can add latency to acceptance.</td></tr>
       <tr><th scope="row">Consistency and recovery · QA2</th><td>One transaction records acceptance and work. A database outage can stall both roles.</td><td>Service boundaries can contain some failures, such as an analytics outage. Distributed state requires explicit handling of delayed, duplicated, and failed handoffs.</td></tr>
       <tr><th scope="row">Extensibility · QA3</th><td>New provider logic stays behind an adapter. Enforcing module ownership takes discipline.</td><td>A provider integration can also live behind an adapter. Independent releases add value when a team owns and deploys Dispatch separately.</td></tr>
       <tr><th scope="row">Security and operations · QA5</th><td>Fewer deployment units and interservice credentials. The roles still need distinct database and vault permissions.</td><td>Finer process and data isolation. More service identities, versioned contracts, monitoring, and incident coordination.</td></tr>
@@ -107,8 +112,8 @@
 <section id="diagram">
   <h2>Component diagram</h2>
   <figure>
-    <a href="components.svg"><img src="components.svg" alt="Component diagram linking the customer backend and mobile SDK through the API and PostgreSQL queue to worker adapters for FCM and APNs."></a>
-    <figcaption>The filled diamond denotes composition. Solid arrows denote dependencies or data exchange. Dashed arrows with hollow heads denote interface implementation. Dotted lines depict native token and notification exchange with the platform providers. API and worker groups are runtime roles of the same application. Shared modules can be called within either process.</figcaption>
+    <a href="components.svg"><img src="components.svg" alt="Component diagram linking customer and mobile APIs to the PostgreSQL queue, campaign expansion, privacy workflow, and dispatch adapters for FCM and APNs."></a>
+    <figcaption>The filled diamond denotes composition. Solid arrows denote dependencies or data exchange. Dashed arrows with hollow heads denote interface implementation. Dotted lines depict native token and notification exchange with the platform providers. API and worker groups are runtime roles of the same application. Campaign Expansion and Privacy Workflow run from durable queue jobs and call shared module interfaces.</figcaption>
   </figure>
   <p><a href="components.svg">Open the scalable diagram</a> · <a href="components.dot">Download the Graphviz source</a></p>
 </section>
@@ -122,15 +127,17 @@
       <tr><th scope="row">Client SDK</th><td>Uses Kotlin on Android and Swift on iOS. Requests permission, handles native token changes and notification callbacks, and calls the platform API over HTTPS.</td><td>F1, F5, QA4</td></tr>
       <tr><th scope="row">Customer API</th><td>External customer backend. Sends authenticated requests with a caller-provided idempotency key and queries message status.</td><td>F2, F3</td></tr>
       <tr><th scope="row">API Gateway</th><td>Public HTTPS boundary. Applies request limits and routes operations after Auth verifies identity, app, and permissions.</td><td>F1–F3, F5, F6, QA1</td></tr>
-      <tr><th scope="row">Auth</th><td>Validates an app-scoped customer API key or a short-lived client credential. Passes verified identity and permissions to the selected module.</td><td>F6, QA5</td></tr>
-      <tr><th scope="row">Secrets Vault</th><td>Stores server credentials and rotation material. Allows only the authorized server role to retrieve each secret.</td><td>F6, QA5</td></tr>
-      <tr><th scope="row">Device Registry</th><td>Upserts registrations, resolves active targets by app and user, and invalidates the specific token version rejected by a provider.</td><td>F1, F4, F6</td></tr>
-      <tr><th scope="row">Device Records</th><td>PostgreSQL records containing app, user, platform, installation, current provider token, token revision, and consent state.</td><td>F1, F6</td></tr>
-      <tr><th scope="row">Orchestrator</th><td>Validates send requests, resolves devices, deduplicates acceptance, and records the message plus delivery jobs. Handles scoped status reads and open-event writes.</td><td>F2, F3, F5</td></tr>
-      <tr><th scope="row">Status Store</th><td>PostgreSQL records for acceptance, outcomes per target, and open events. Exposes aggregated results and safe reason codes to the customer.</td><td>F2, F3, F5, QA2</td></tr>
-      <tr><th scope="row">Message Queue</th><td>Durable PostgreSQL jobs with priority, readiness time, retries, and expiring worker leases. One job tracks one notification to one target installation.</td><td>F2, F4, QA1, QA2</td></tr>
-      <tr><th scope="row">Workers</th><td>Claim ready jobs, recheck registration eligibility, dispatch through an adapter, and record the outcome before acknowledging completion.</td><td>F4, QA1–QA3</td></tr>
-      <tr><th scope="row">Retry / DLQ</th><td>Reschedules temporary failures, disables invalid registrations, and records final failures and retry exhaustion in a durable dead-letter area.</td><td>F4, QA2</td></tr>
+      <tr><th scope="row">Auth</th><td>Validates an app-scoped customer API key or a short-lived client credential. Passes verified identity and permissions to the selected module and separates provisioning and erasure authorization from ordinary send access.</td><td>F6, QA5</td></tr>
+      <tr><th scope="row">Secrets Vault</th><td>Stores encrypted credentials and rotation material per app. Provisions and retrieves secrets only for authorized roles.</td><td>F6, QA5</td></tr>
+      <tr><th scope="row">Device Registry</th><td>Owns registrations, app and topic consent, tagged membership and revisioned audience reads. Invalidates the rejected token version and excludes erased subjects.</td><td>F1, F4, F6</td></tr>
+      <tr><th scope="row">Device Records</th><td>PostgreSQL records containing app, user, platform, installation, encrypted provider token, token revision, consent, and versioned memberships.</td><td>F1, F6</td></tr>
+      <tr><th scope="row">Orchestrator</th><td>Validates send requests and commits idempotent acceptance plus direct jobs or a campaign expansion job. Handles scoped status and event routes, app provisioning, and durable campaign or privacy requests.</td><td>F2, F3, F5</td></tr>
+      <tr><th scope="row">Status Store</th><td>PostgreSQL records for acceptance, campaign progress, per-target outcomes, and observed delivery events. Exposes aggregate counters and safe failure reasons while supporting subject erasure.</td><td>F2, F3, F5, QA2</td></tr>
+      <tr><th scope="row">Message Queue</th><td>Durable PostgreSQL dispatch, campaign, and erasure jobs with separate capacity budgets and expiring leases. Each dispatch job represents one notification to one installation.</td><td>F2, F4, QA1, QA2</td></tr>
+      <tr><th scope="row">Workers</th><td>Claim ready delivery jobs, recheck current consent and token eligibility, dispatch through the adapter, and record the outcome before acknowledgement.</td><td>F4, QA1–QA3</td></tr>
+      <tr><th scope="row">Retry / DLQ</th><td>Applies backoff, circuit breakers, and token invalidation. Writes final failures and retry exhaustion into a durable, erasable dead-letter area.</td><td>F4, QA2</td></tr>
+      <tr><th scope="row">Campaign Expansion</th><td>Claims campaign work and resolves app-scoped audiences in bounded, restartable ranges. Atomically writes delivery jobs and checkpoints. Stops creating work for erased or opted-out installations.</td><td>F7, F8, QA1, QA2</td></tr>
+      <tr><th scope="row">Privacy Workflow</th><td>Processes authorized erasures, suppresses new work, removes user-linked data from registry, queue, and status paths, and checks recoverable copies against the deadline.</td><td>F8, QA5</td></tr>
       <tr><th scope="row">IPushProvider</th><td>Contract for sending a normalized message and returning an accepted, retryable, permanent, invalid-token, or ambiguous outcome.</td><td>F4, QA3</td></tr>
       <tr><th scope="row">FCM Adapter</th><td>Converts Android payloads, authenticates to the FCM HTTP v1 API using OAuth 2.0, and maps provider responses to internal outcomes.</td><td>F4, QA3, QA5</td></tr>
       <tr><th scope="row">APNs Adapter</th><td>Converts iOS payloads, uses HTTP/2 with an APNs token, and maps provider response reasons to internal outcomes.</td><td>F4, QA3, QA5</td></tr>
@@ -142,15 +149,22 @@
 
 <section id="flows">
   <h2>Runtime flows</h2>
-  <h3>Register an installation</h3>
-  <p>The SDK obtains its provider token through the native platform APIs. It submits the token and installation metadata to <code>POST /v1/device-registrations</code>. A short-lived credential issued through the host's authenticated session binds the request to the app and user. The Device Registry replaces older token revisions. Workers check current eligibility before sending. The platform cannot recall a message already accepted by a provider.</p>
+  <h3>Provision and register</h3>
+  <p>An authorized operator provisions an app, its registration identifier, and its FCM/APNs credentials through a restricted management interface backed by Auth and Secrets Vault. The host SDK uses the registration identifier and the host's authenticated session. It sends a native token to <code>POST /v1/device-registrations</code> only with permission and valid app-, user-, and installation-scoped authorization. Upserts replace older token revisions. Measure the 5-second registration target from consent and token availability to a visible registry record. Test foreground, background, and closed-app display under the supported device conditions. <a href="#r8">Android permission</a> · <a href="#r9">Apple permission</a></p>
   <h3>Accept a notification</h3>
-  <p>The customer calls <code>POST /v1/notifications</code> with an <code>Idempotency-Key</code> header. The Orchestrator validates the payload and checks for an earlier submission before resolving current installations. A unique app-and-key constraint and a stored request fingerprint resolve concurrent and repeated submissions. The same key and payload return the original message ID. Reusing the key with a different payload yields <code>409 Conflict</code>. A request with no eligible installation is rejected before acceptance. The platform returns <code>202 Accepted</code> with a message ID and status URL after the transaction commits. The <a href="#r1">HTTP standard</a> defines this as acceptance for processing.</p>
+  <p>The customer calls <code>POST /v1/notifications</code> with an <code>Idempotency-Key</code> header. The Orchestrator validates the payload and selector, then checks the app-scoped idempotency record. Large explicit recipient lists use a pre-uploaded, versioned app-scoped list reference. The send request stays bounded and does not upload the audience. A matching retry returns the original message ID. Reusing the key with a different normalized payload yields <code>409 Conflict</code>. A direct request with no eligible installation is rejected before acceptance. A valid campaign may resolve to an empty audience and then completes with zero eligible targets. The API returns <code>202 Accepted</code> with a status URL after one transaction records the notification and either direct jobs or a durable expansion job. <a href="#r1">HTTP standard</a></p>
+  <h3>Expand an audience</h3>
+  <p>Campaign Expansion resolves device lists, app-managed topics, and tags through Device Registry. At acceptance, the campaign records the target selector and a registry revision. Expansion reads the corresponding group membership in indexed, disjoint installation ranges, with short transactions and bounded batches. Each transaction inserts keyed delivery jobs and advances its checkpoint. A unique message-and-installation key makes a replay safe even if a worker fails after commit. A campaign remains <code>expanding</code> until all ranges finish. It then completes when every materialized target reaches a terminal dispatch state.</p>
+  <p>Membership changes after acceptance apply to future campaigns. Current consent, account deletion, and installation validity take precedence at expansion and immediately before each provider request. The 5-million-target benchmark freezes the audience and counts unique accepted targets, with exclusions and terminal states reported. Cap promotion into ready queues and use separate worker capacity for expansion, bulk dispatch, and urgent dispatch. Bound dispatch by app and provider budgets and reserve capacity for urgent traffic. Test the PostgreSQL write rate, status read path, and provider-equivalent quotas before claiming the volume target. <a href="#r10">PostgreSQL partitioning</a></p>
   <h3>Dispatch and recover</h3>
-  <p>Workers claim ready rows in a short locking transaction. Each claim assigns a time-limited lease and a new lease token. The provider call happens after the transaction completes. The outcome transaction updates status and the job only if the lease token still matches. This guards against late writes by an expired worker. If the provider accepted a request before the worker crashed or timed out, reclaiming the job can still produce a duplicate provider acceptance.</p>
-  <p>Urgent jobs are preferred among ready jobs. Ageing protects ordinary jobs when urgent traffic persists. Temporary failures use exponential backoff with jitter and respect a provider's retry guidance. Attempts stop at the job's limit or expiry. Terminal failures and exhausted jobs become durable dead-letter records with a reason. The adapters validate serialized payloads against provider limits and map provider errors before the worker updates status or the registry. <a href="#r2">FCM guidance</a> · <a href="#r4">APNs responses</a></p>
-  <h3>Read status and record opens</h3>
-  <p>External customers query <code>GET /v1/notifications/{messageId}</code>. The API reports pending, provider-accepted, or failed targets and aggregates mixed outcomes. A provider acceptance is separate from evidence of device receipt. The SDK calls <code>POST /v1/notification-opens</code> after the user opens a correlated notification. Authorization checks the app, user, and installation. Repeated open-event submissions are deduplicated by event ID.</p>
+  <p>Workers claim ready rows in a short locking transaction with a time-limited lease token. Send to the provider after the transaction completes. The outcome transaction updates status and the job only if the lease token still matches. If a provider accepted a request before the worker crashed or timed out, reclaiming the job can still produce a duplicate provider acceptance. A bounded deadline, known-outcome deduplication, and distinct handling of ambiguous outcomes reduce repeats. The retry acceptance test checks zero duplicates for a known temporary rejection and measures the residual rate under ambiguous failure.</p>
+  <p>Retry honors provider backoff guidance, exponential delay with jitter, an attempt cap, and TTL. A per-provider circuit breaker pauses new attempts during sustained errors and uses limited probes for recovery. On expiry or terminal failure the job gets a recorded reason and a dead-letter record. Versioned token invalidation prevents a late rejection from disabling a new token. The adapters validate each serialized platform payload, apply provider limits, and normalize errors. <a href="#r2">FCM guidance</a> · <a href="#r4">APNs responses</a></p>
+  <h3>Read status and events</h3>
+  <p>Customers query <code>GET /v1/notifications/{messageId}</code> for accepted, expanding, queued, or terminal work. Per-target results distinguish provider acceptance, an SDK-observed receipt, an observed open or action, and a failure or suppression reason. A missing receipt is reported as unknown. Publish the outcome and update derived counters within 5 seconds of a provider response in the test workload. The SDK sends authorized, deduplicated events to <code>POST /v1/notification-events</code>. The Status Store provides a read path for sent, observed-received, failed, and opened counts and can reconcile counters against retained event records. Rich content rendering depends on supported platform capabilities. <a href="#r11">APNs delivery metrics</a></p>
+  <h3>Apply consent changes and erasure</h3>
+  <p>The authorized SDK or customer calls a scoped consent endpoint such as <code>PUT /v1/installations/{installationId}/consent</code>. An app- or topic-level opt-out updates authoritative consent and stops new provider calls for that scope within 60 seconds. Ineligible pending jobs are suppressed and the same check applies to retries. Previously accepted provider requests may still arrive at the device.</p>
+  <p>An authorized request to <code>POST /v1/privacy/erasures</code> returns an erasure ID and status URL. In one transaction it blocks new registration and dispatch for the active identity and starts a durable Privacy Workflow. Campaign enqueue and worker outcome writes check current eligibility transactionally so stale jobs cannot restore deleted records. It clears live registry and membership history, payloads and selectors containing the subject, queued work and dead letters, and user-linked status or event records. Workers recheck eligibility against current state, and an in-flight operation may persist a result only while its subject is still active. Enrollment after erasure requires a new authenticated registration and explicit consent. Retain only irreversibly anonymized aggregates and an unlinkable erasure audit entry.</p>
+  <p>The 24-hour target covers copies controlled by the platform. Keep identifiers out of logs and encrypt fields carrying user identifiers and tokens. Budget at most one hour for removal from live stores and replicas, and expire backup snapshots and write-ahead logs containing pre-erasure data within the remaining 23 hours, measured from the latest subject-bearing recovery point. Delete or sanitize any retained export by the same request deadline. Keep restored systems offline until pending erasures and consent changes have been applied. Test the recovery policy alongside erasure before deployment. This short recovery window is a cost of the selected design and requires validation against the team's recovery requirements.</p>
 </section>
 
 <section id="decisions">
@@ -165,7 +179,7 @@
   <article id="adr-002">
     <h3>ADR-002 · Synchronous acceptance and asynchronous dispatch</h3>
     <p><strong>Context.</strong> Provider latency and quotas vary. Urgent notifications should spend little time in the queue.</p>
-    <p><strong>Decision.</strong> Persist acceptance before returning HTTP 202. Dispatch separately through one logical priority queue. Monitor queue age by priority.</p>
+    <p><strong>Decision.</strong> Persist acceptance before returning HTTP 202. Dispatch separately through a durable queue with separate urgent and bulk budgets. Monitor queue age and provider acceptance latency by priority.</p>
     <p><strong>Alternative and consequences.</strong> Inline sending couples response time to the providers. Separate urgent queues simplify isolation but add operational overhead. A shared queue needs ageing to control starvation and provides status through a separate resource.</p>
   </article>
   <article id="adr-003">
@@ -183,27 +197,60 @@
   <article id="adr-005">
     <h3>ADR-005 · App-scoped identity and a server-side vault</h3>
     <p><strong>Context.</strong> The platform serves several apps and handles separate FCM and APNs credentials.</p>
-    <p><strong>Decision.</strong> Use scoped keys for customer backends and short-lived user credentials for the SDK. Apply app scope in data lookups and writes. Keep provider credentials in a vault and authorize access by server role. Rotate customer keys with a bounded overlap.</p>
+    <p><strong>Decision.</strong> Use per-app, scoped keys for customer backends and short-lived user credentials for the SDK. Treat the mobile registration identifier as public. Apply app scope in data lookups and writes. Keep provider credentials in a vault and authorize access by server role. Rotate customer keys with a bounded overlap and revoke the old key within one minute.</p>
     <p><strong>Alternative and consequences.</strong> Shared app keys or provider keys packaged in mobile apps simplify setup and increase the impact of a leak. Scoped credentials reduce that impact and require key lifecycle management, secure logging, and role-based access tests.</p>
   </article>
   <article id="adr-006">
     <h3>ADR-006 · Thin native SDKs</h3>
     <p><strong>Context.</strong> SDK integration adds dependencies and startup work to both mobile apps. The SDK must receive native lifecycle and notification callbacks.</p>
-    <p><strong>Decision.</strong> Implement the Android SDK in Kotlin and the iOS SDK in Swift. Keep registration, permissions, native callbacks, and open reporting on the device. Centralize retries, routing, and status on the server.</p>
+    <p><strong>Decision.</strong> Implement the Android SDK in Kotlin and the iOS SDK in Swift. Keep consent, registration, native callbacks, and observed delivery and action reporting on the device. Initialize off the UI thread. Centralize retries, routing, and status on the server.</p>
     <p><strong>Alternative and consequences.</strong> Rich clients offer more offline behavior and require app releases to change dispatch policy. Thin clients reduce cross-platform policy drift. They still need platform-specific tests and active connectivity for registration and event reporting.</p>
   </article>
   <article id="adr-007">
     <h3>ADR-007 · PostgreSQL for acceptance and the job queue</h3>
     <p><strong>Context.</strong> A failure between a status write and a separate queue write could leave an accepted message without dispatch work.</p>
-    <p><strong>Decision.</strong> Store status and job rows in one PostgreSQL transaction. Workers use <code>FOR UPDATE SKIP LOCKED</code> only to claim eligible jobs. Use leases to recover claims and keep provider calls outside database transactions. <a href="#r6">PostgreSQL locking documentation</a></p>
+    <p><strong>Decision.</strong> Store the acceptance row and the first durable work item in one PostgreSQL transaction. Batch campaign-generated writes and index ready work by lane and time. Workers use <code>FOR UPDATE SKIP LOCKED</code> only to claim eligible jobs. Use leases to recover claims and keep provider calls outside database transactions. <a href="#r6">PostgreSQL locking documentation</a></p>
     <p><strong>Alternative and consequences.</strong> A dedicated broker offers queue-specific throughput and routing. A durable outbox and a relay would be needed to coordinate publication with database writes. The database queue simplifies initial consistency and introduces shared capacity, polling, retention, and indexing costs. <a href="#r7">Transactional outbox pattern</a></p>
   </article>
+  <article id="adr-008">
+    <h3>ADR-008 · Resolve campaign audiences in resumable batches</h3>
+    <p><strong>Context.</strong> The five-million-target surge target and a 200 ms acceptance target require small, bounded request-path work. Topics and tags need an app-scoped consent check across providers.</p>
+    <p><strong>Decision.</strong> Persist the selector and audience revision, then expand with checkpointed ranges and unique delivery keys. Use internal topic membership and token-level sends. Separate worker budgets for urgent dispatch, bulk dispatch, and expansion.</p>
+    <p><strong>Alternative and consequences.</strong> Synchronous expansion gives immediate target counts at the cost of long API transactions. Provider-native broadcast reduces traffic for some targets but limits uniform consent enforcement, cross-provider behavior, and per-target evidence. Internal expansion costs database writes and provider calls. If the measured throughput plateaus or quotas prevent the target, revisit worker sizing, queue partitioning, provider capacity, or a dedicated broker through ADR-007.</p>
+  </article>
+  <article id="adr-009">
+    <h3>ADR-009 · Enforce consent at dispatch and erase subject data asynchronously</h3>
+    <p><strong>Context.</strong> Opt-outs and erasure can arrive while a campaign is expanding, queued, or retrying. Historical audience snapshots can otherwise reintroduce deleted data.</p>
+    <p><strong>Decision.</strong> Store authoritative consent and eligibility in Device Registry. Recheck immediately before a send and suppress ineligible work. Persist an erasure job, cascade across user-linked copies, and validate backup expiry and quarantined restoration within the target.</p>
+    <p><strong>Alternative and consequences.</strong> Checking only at submission misses later consent changes. Removing only tokens leaves membership and dispatch history. Dispatch-time checks add a registry read to the hot path, and the 24-hour erasure target restricts data retention and recovery policy. Provider-accepted requests remain outside platform recall.</p>
+  </article>
+</section>
+
+<section id="traceability">
+  <h2>Phase 0 traceability</h2>
+  <p>Backlog priorities and acceptance IDs refer to sections 3 and 6 of the Phase 0 report. The initial implementation follows its Must list. The Should rows describe planned architecture and test cases. The quality targets come from section 4. Platform constraints, assumptions, and failure cases in section 5 inform the runtime flows and decisions.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Phase 0 backlog</th><th scope="col">Priority</th><th scope="col">Phase 1 design</th><th scope="col">Acceptance</th><th scope="col">Evidence to collect</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">B01–B03</th><td>Must</td><td><a href="#f1">F1</a></td><td>AC1</td><td>Provisioning, platform permissions, one current token per installation and 5-second registration.</td></tr>
+      <tr><th scope="row">B04–B05</th><td>Must</td><td><a href="#f2">F2</a>, <a href="#f4">F4</a>, <a href="#f5">F5</a></td><td>AC2</td><td>Scoped REST send, 202 plus ID within the p95 target, and device display checks in supported app states.</td></tr>
+      <tr><th scope="row">B06–B07</th><td>Must</td><td><a href="#f6">F6</a></td><td>AC3</td><td>Provision encrypted provider credentials. Verify 401/403, cross-app denial, and 1-minute key revocation.</td></tr>
+      <tr><th scope="row">B08</th><td>Must</td><td><a href="#f3">F3</a></td><td>AC4</td><td>Expose outcomes and observed receipt evidence. Verify status freshness within 5 seconds and safe failure details.</td></tr>
+      <tr><th scope="row">B09</th><td>Must</td><td><a href="#f4">F4</a></td><td>AC5</td><td>Retry known temporary failures without duplicated processing, retire invalid tokens, and test retry exhaustion and ambiguous outcomes separately.</td></tr>
+      <tr><th scope="row">B10</th><td>Should</td><td><a href="#f7">F7</a></td><td>AC6</td><td>One-million-target mock topic trial, five-million-target QA1 design case, and recovery after worker loss.</td></tr>
+      <tr><th scope="row">B11</th><td>Should</td><td><a href="#f8">F8</a></td><td>AC7</td><td>Verify a 1-minute app or topic opt-out and a 24-hour erasure.</td></tr>
+      <tr><th scope="row">B12–B14</th><td>Should</td><td><a href="#f3">F3</a>, <a href="#f5">F5</a>, <a href="#f7">F7</a></td><td>AC8</td><td>App-scoped tag selectors, supported image/action/deep-link handling, and counters reconciled to stored events.</td></tr>
+      <tr><th scope="row">B15</th><td>Should</td><td><a href="#f9">F9</a></td><td>AC9</td><td>Register a fake or new provider and run shared tests without dispatcher changes.</td></tr>
+      <tr><th scope="row">B16–B19</th><td>Could</td><td>Deferred</td><td>&mdash;</td><td>Scheduling, templates and localization, full dashboard, and quiet hours have no first-increment commitment.</td></tr>
+      <tr><th scope="row">B20</th><td>Won't</td><td>Deferred</td><td>&mdash;</td><td>SMS, email, A/B tests, and send-time optimization are excluded.</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section id="review">
   <h2>Team review</h2>
-  <p>The repository history records SArshiaK's initial architecture and Mermaid view and Matin Ghanbari's initial root README. This history documents those commits. The full team roster and each member's participation in the Phase 1 design review are still to be confirmed by the team.</p>
-  <p>Open design parameters for review include supported peak traffic and fan-out, message expiry and lifetimes for stored data, and the server implementation environment.</p>
+  <p>The Phase 0 report identifies the team roster. The Git history records work on the initial architecture, Mermaid diagram, and repository documentation. The team's review record remains to be confirmed before claiming participation by every member in the Phase 1 design.</p>
+  <p>Open design parameters include the database and provider capacity needed for the Phase 0 load targets, the operating environment, production message TTLs, and recovery requirements under the privacy retention budget.</p>
 </section>
 
 <section id="references">
@@ -216,6 +263,10 @@
     <li id="r5"><a href="https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns">Apple · Sending notification requests to APNs</a></li>
     <li id="r6"><a href="https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL · SELECT locking clause</a></li>
     <li id="r7"><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS Prescriptive Guidance · Transactional outbox pattern</a></li>
+      <li id="r8"><a href="https://developer.android.com/develop/ui/views/notifications/notification-permission">Android Developers: Notification runtime permission</a></li>
+    <li id="r9"><a href="https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications">Apple: Asking permission to use notifications</a></li>
+    <li id="r10"><a href="https://www.postgresql.org/docs/current/ddl-partitioning.html">PostgreSQL: Table partitioning</a></li>
+    <li id="r11"><a href="https://developer.apple.com/documentation/usernotifications/viewing-the-status-of-push-notifications-using-metrics-and-apns">Apple: Viewing delivery metrics for APNs</a></li>
   </ol>
 </section>
 </main>

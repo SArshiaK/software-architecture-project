@@ -30,6 +30,8 @@ digraph NotificationPlatform {
       labeljust=l;
       color="#a1a1aa";
       workers [label="Workers"];
+      campaign [label="Campaign Expansion"];
+      privacy [label="Privacy Workflow"];
       retry [label="Retry / DLQ"];
       port [label="interface\nIPushProvider", shape=box, style="rounded,filled"];
       fcm_adapter [label="FCM Adapter"];
@@ -52,14 +54,19 @@ digraph NotificationPlatform {
     vault [label="Secrets Vault"];
 
     gateway -> auth [label="authorize"];
-    gateway -> registry [label="register"];
-    gateway -> orchestrator [label="send / status / open"];
+    gateway -> registry [label="register / consent"];
+    gateway -> orchestrator [label="send / status / events / erase"];
     auth -> vault [label="auth secrets"];
     orchestrator -> registry [label="resolve devices", constraint=false];
     orchestrator -> status [label="read / write"];
-    orchestrator -> queue [label="enqueue"];
+    orchestrator -> queue [label="persist work"];
     registry -> devices [label="read / write"];
     queue -> workers [label="claim / ack", dir=both];
+    queue -> campaign [label="expand / enqueue", dir=both];
+    queue -> privacy [label="erase / cancel", dir=both];
+    campaign -> registry [label="audience", constraint=false];
+    privacy -> registry [label="erase profile", constraint=false];
+    privacy -> status [label="erase history", constraint=false];
     workers -> status [label="write result", constraint=false];
     retry -> registry [label="invalidate token", constraint=false];
     retry -> queue [label="retry / dead-letter", constraint=false];
