@@ -25,8 +25,8 @@ import { PartsScene } from "./scenes/PartsScene";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
 const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }[] = [
-  { id: "canvas", label: "Component diagram", detail: "UML relationships", icon: IconRoute },
-  { id: "mermaid", label: "Mermaid", detail: "Text-based UML", icon: IconCode },
+  { id: "canvas", label: "Component diagram", detail: "Detailed view and overview", icon: IconRoute },
+  { id: "mermaid", label: "Mermaid", detail: "Text-based overview", icon: IconCode },
   { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare },
   { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3 },
   { id: "decisions", label: "Decisions", detail: "Architecture decision records", icon: IconListDetails },
