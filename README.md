@@ -18,6 +18,12 @@ Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase
 - `phase-1-v3` - Detailed component diagram, embedded legend, and interface contracts. See the [Phase 1 report](docs/phase-1/index.html).
 - Create `phase-2` and later tags on each phase's delivery commit.
 
+## Live studio
+
+After the first successful deploy: [https://SArshiaK.github.io/software-architecture-project/](https://SArshiaK.github.io/software-architecture-project/)
+
+In the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## Run the studio
 
 ```sh
