@@ -22,7 +22,7 @@
     .table { overflow-x: auto; }
     .table table { min-width: 36rem; }
     figure { margin: 1rem 0; }
-    figure img { display: block; width: min(100%, 41rem); height: auto; margin: auto; }
+    figure img { display: block; width: 100%; height: auto; margin: auto; }
     figcaption { margin-top: .75rem; }
     article { border-top: 1px solid #d5d5d5; margin-top: 1.2rem; }
     article p { margin: .4rem 0; }
@@ -33,6 +33,7 @@
       nav { display: none; }
       h2, h3 { break-after: avoid; }
       figure, article, tr { break-inside: avoid; }
+      #interfaces { break-before: page; }
       #diagram { break-before: page; }
       #components { break-before: page; }
       figure img { width: auto; max-width: 100%; max-height: 212mm; }
@@ -52,6 +53,7 @@
   <a href="#requirements">Requirements</a>
   <a href="#options">Options</a>
   <a href="#diagram">Component diagram</a>
+  <a href="#interfaces">Interfaces</a>
   <a href="#components">Components</a>
   <a href="#flows">Runtime flows</a>
   <a href="#decisions">Decision records</a>
@@ -112,10 +114,35 @@
 <section id="diagram">
   <h2>Component diagram</h2>
   <figure>
-    <a href="components.svg"><img src="components.svg" alt="Component diagram linking customer and mobile APIs to the PostgreSQL queue, campaign expansion, privacy workflow, and dispatch adapters for FCM and APNs."></a>
-    <figcaption>The filled diamond denotes composition. Solid arrows denote dependencies or data exchange. Dashed arrows with hollow heads denote interface implementation. Dotted lines depict native token and notification exchange with the platform providers. API and worker groups are runtime roles of the same application. Campaign Expansion and Privacy Workflow run from durable queue jobs and call shared module interfaces.</figcaption>
+    <a href="components.svg"><img src="components.svg" alt="UML component diagram with a legend. Dashed arrows show named dependencies. The FCM and APNs adapters realize IPushProvider. Dotted arrows show delivery via the mobile OS."></a>
+    <figcaption>The diagram shows logical component dependencies. The API and worker roles are part of one modular monolith. PostgreSQL contains three logical stores. A dashed arrow points from a consumer to the supplier of the named contract. A dashed hollow triangle points from an adapter to the interface it implements. The filled diamond shows SDK composition in the host app. Dotted arrows show best-effort delivery through the native OS. The legend is part of the SVG.</figcaption>
   </figure>
-  <p><a href="components.svg">Open the scalable diagram</a> · <a href="components.dot">Download the Graphviz source</a></p>
+  <p><a href="components.svg">Open the scalable diagram</a> &middot; <a href="components.dot">Download the Graphviz source</a> &middot; <a href="#r12">UML notation reference</a></p>
+
+  <h3 id="interfaces">Interface contracts</h3>
+  <p>Names and directions match the diagram. HTTPS and provider transports are network boundaries. Shared module calls within a runtime role use the application's interfaces.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">ID</th><th scope="col">Contract</th><th scope="col">Consumer and supplier</th><th scope="col">Responsibility</th></tr></thead>
+    <tbody>
+      <tr id="i1"><th scope="row">I1</th><td>Notification API</td><td>Customer API &rarr; API Gateway</td><td>HTTPS with an app-scoped customer key. Submit a send with an idempotency key and query its status.</td></tr>
+      <tr id="i2"><th scope="row">I2</th><td>Installation and event API</td><td>Client SDK &rarr; API Gateway</td><td>HTTPS with a short-lived client credential. Register or refresh a token, update consent, and record an observed receipt, open, or action.</td></tr>
+      <tr id="i3"><th scope="row">I3</th><td>Restricted app operations</td><td>Authorized customer backend &rarr; API Gateway</td><td>HTTPS with an administrative scope. Provision app configuration and credentials or request erasure and read its progress.</td></tr>
+      <tr id="i4"><th scope="row">I4</th><td>Identity and authorization</td><td>API Gateway &rarr; Auth</td><td>Validate credential type, app context, subject, and scope before dispatching an operation.</td></tr>
+      <tr id="i5"><th scope="row">I5</th><td>Registry operations</td><td>API Gateway, Orchestrator, Workers, Campaign Expansion, Privacy Workflow, and Retry / DLQ &rarr; Device Registry</td><td>Registration and consent, target resolution, pre-send eligibility, versioned audience reads, subject erasure, and token-revision invalidation, respectively.</td></tr>
+      <tr id="i6"><th scope="row">I6</th><td>Request orchestration</td><td>API Gateway &rarr; Orchestrator</td><td>Accept sends, query status, accept client events, and coordinate app provisioning or privacy requests after authorization.</td></tr>
+      <tr id="i7"><th scope="row">I7</th><td>Installation persistence</td><td>Device Registry &rarr; Device Records</td><td>Read and update registrations, current consent, and versioned memberships. Store provider tokens encrypted.</td></tr>
+      <tr id="i8"><th scope="row">I8</th><td>Failure policy</td><td>Workers &rarr; Retry / DLQ</td><td>Pass a normalized outcome. Decide whether to retry, suppress, retire a token, or record terminal failure.</td></tr>
+      <tr id="i9"><th scope="row">I9</th><td>Durable work</td><td>Orchestrator, Workers, Campaign Expansion, Privacy Workflow, and Retry / DLQ &rarr; Message Queue</td><td>Enqueue initial work, claim or complete dispatch, checkpoint and create delivery jobs, process erasures and cancel linked work, or reschedule and dead-letter, respectively.</td></tr>
+      <tr id="i10"><th scope="row">I10</th><td>Status and events</td><td>Orchestrator, Workers, Campaign Expansion, and Privacy Workflow &rarr; Status Store</td><td>Record acceptance and read status, commit dispatch results, update campaign progress, or erase subject-linked outcomes, respectively. Orchestrator also records client events.</td></tr>
+      <tr id="i11"><th scope="row">I11</th><td>Provider dispatch</td><td>Workers &rarr; IPushProvider</td><td>Send through the selected implementation and get a normalized outcome. Both provider adapters realize this interface.</td></tr>
+      <tr id="i12"><th scope="row">I12</th><td>Server secrets</td><td>Auth, Orchestrator, FCM Adapter, and APNs Adapter &rarr; Secrets Vault</td><td>Access authentication material, provision credentials through the administrative role, or read each adapter's scoped provider credentials.</td></tr>
+      <tr id="i13"><th scope="row">I13</th><td>Android provider API</td><td>FCM Adapter &rarr; FCM</td><td>FCM HTTP v1 over HTTPS with OAuth 2.0. Submit a per-token push and map the provider response.</td></tr>
+      <tr id="i14"><th scope="row">I14</th><td>iOS provider API</td><td>APNs Adapter &rarr; APNs</td><td>HTTP/2 over TLS with token-based authentication. Submit a per-token push and map the provider response.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Example: dispatch an Android notification</h3>
+  <p>The customer calls I1. API Gateway verifies app and scope through I4 and delegates acceptance through I6. Orchestrator resolves active recipients through I5 and commits the status and initial work through I10 and I9 in one transaction. Workers claim the job through I9, recheck consent through I5, and use I11. The FCM Adapter obtains scoped credentials through I12 and sends through I13. A successful response records provider acceptance through I10. The dotted Android OS edge represents subsequent push delivery. Any observed receipt or open returns separately through I2.</p>
 </section>
 
 <section id="components">
@@ -249,6 +276,7 @@
 
 <section id="review">
   <h2>Team review</h2>
+  <p>The course TA introduction (slides 25 and 29-30) calls for a component diagram, two architecture alternatives, complete component documentation, at least five decision records, and a Git history that demonstrates individual contributions for the defense.</p>
   <p>The Phase 0 report identifies the team roster. The Git history records work on the initial architecture, Mermaid diagram, and repository documentation. The team's review record remains to be confirmed before claiming participation by every member in the Phase 1 design.</p>
   <p>Open design parameters include the database and provider capacity needed for the Phase 0 load targets, the operating environment, production message TTLs, and recovery requirements under the privacy retention budget.</p>
 </section>
@@ -266,6 +294,7 @@
       <li id="r8"><a href="https://developer.android.com/develop/ui/views/notifications/notification-permission">Android Developers: Notification runtime permission</a></li>
     <li id="r9"><a href="https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications">Apple: Asking permission to use notifications</a></li>
     <li id="r10"><a href="https://www.postgresql.org/docs/current/ddl-partitioning.html">PostgreSQL: Table partitioning</a></li>
+    <li id="r12"><a href="https://www.omg.org/spec/UML/2.5.1/PDF">OMG: UML 2.5.1, Sections 7.7 and 11.6</a></li>
     <li id="r11"><a href="https://developer.apple.com/documentation/usernotifications/viewing-the-status-of-push-notifications-using-metrics-and-apns">Apple: Viewing delivery metrics for APNs</a></li>
   </ol>
 </section>

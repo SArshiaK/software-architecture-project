@@ -1,23 +1,26 @@
-digraph NotificationPlatform {
-  graph [rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.38, ranksep=0.8, fontname="Arial", fontsize=15, labelloc=t];
-  node [shape=component, style=filled, fillcolor="#f4f4f4", color="#3f3f46", fontname="Arial", fontsize=12, margin="0.13,0.10"];
-  edge [color="#52525b", fontname="Arial", fontsize=9, arrowsize=0.65];
+digraph PushNotificationComponents {
+  graph [rankdir=TB, bgcolor=white, pad=0.28, nodesep=0.45, ranksep=0.72, fontname="Arial", fontsize=17, labelloc=t, label="Push Notification SDK | Component diagram"];
+  node [shape=component, style=filled, fillcolor="#f4f4f4", color="#3f3f46", fontname="Arial", fontsize=13, margin="0.14,0.10"];
+  edge [style=dashed, arrowhead=vee, color="#3f3f46", fontcolor="#18181b", fontname="Arial", fontsize=10, arrowsize=0.64];
 
   subgraph cluster_mobile {
     label="Mobile app";
+    labeljust=l;
     color="#a1a1aa";
     host [label="Host App"];
     sdk [label="Client SDK\nKotlin / Swift"];
-    host -> sdk [label="embeds", arrowhead=none, arrowtail=diamond, dir=back];
+    host -> sdk [label="embeds", style=solid, arrowtail=diamond, arrowhead=none, dir=back];
   }
-  customer [label="Customer API", shape=box, style="dashed,filled"];
 
-  subgraph cluster_server {
+  customer [label="Customer API", style="dashed,filled"];
+
+  subgraph cluster_platform {
     label="Notification platform";
     labeljust=r;
-    color="#71717a";
-    subgraph cluster_ingest {
-      label="API and shared modules";
+    color="#52525b";
+
+    subgraph cluster_api {
+      label="API role and shared modules";
       labeljust=r;
       color="#a1a1aa";
       gateway [label="API Gateway"];
@@ -25,61 +28,86 @@ digraph NotificationPlatform {
       registry [label="Device Registry"];
       orchestrator [label="Orchestrator"];
     }
-    subgraph cluster_dispatch {
+
+    subgraph cluster_postgres {
+      label="PostgreSQL";
+      labeljust=r;
+      color="#a1a1aa";
+      records [label="Device Records", shape=cylinder];
+      queue [label="Message Queue", shape=cylinder];
+      status [label="Status Store", shape=cylinder];
+    }
+
+    subgraph cluster_workers {
       label="Worker role";
       labeljust=l;
       color="#a1a1aa";
-      workers [label="Workers"];
+      dispatch [label="Workers"];
       campaign [label="Campaign Expansion"];
       privacy [label="Privacy Workflow"];
       retry [label="Retry / DLQ"];
-      port [label="interface\nIPushProvider", shape=box, style="rounded,filled"];
-      fcm_adapter [label="FCM Adapter"];
-      apns_adapter [label="APNs Adapter"];
-      workers -> retry [label="classify / reschedule"];
-      workers -> port [label="uses"];
-      fcm_adapter -> port [label="implements", style=dashed, arrowhead=empty, constraint=false];
-      apns_adapter -> port [label="implements", style=dashed, arrowhead=empty, constraint=false];
-      port -> fcm_adapter [style=invis];
-      port -> apns_adapter [style=invis];
+      contract [label="<<interface>>\nIPushProvider", shape=box, style=filled];
+      android [label="FCM Adapter"];
+      ios [label="APNs Adapter"];
+
+      dispatch -> retry [label="I8"];
+      dispatch -> contract [label="I11"];
+      android -> contract [style=dashed, arrowhead=empty, constraint=false];
+      ios -> contract [style=dashed, arrowhead=empty, constraint=false];
+      contract -> android [style=invis];
+      contract -> ios [style=invis];
     }
-    subgraph cluster_db {
-      label="PostgreSQL";
-      labeljust=l;
-      color="#a1a1aa";
-      queue [label="Message Queue", shape=cylinder];
-      status [label="Status Store", shape=cylinder];
-      devices [label="Device Records", shape=cylinder];
-    }
+
     vault [label="Secrets Vault"];
 
-    gateway -> auth [label="authorize"];
-    gateway -> registry [label="register / consent"];
-    gateway -> orchestrator [label="send / status / events / erase"];
-    auth -> vault [label="auth secrets"];
-    orchestrator -> registry [label="resolve devices", constraint=false];
-    orchestrator -> status [label="read / write"];
-    orchestrator -> queue [label="persist work"];
-    registry -> devices [label="read / write"];
-    queue -> workers [label="claim / ack", dir=both];
-    queue -> campaign [label="expand / enqueue", dir=both];
-    queue -> privacy [label="erase / cancel", dir=both];
-    campaign -> registry [label="audience", constraint=false];
-    privacy -> registry [label="erase profile", constraint=false];
-    privacy -> status [label="erase history", constraint=false];
-    workers -> status [label="write result", constraint=false];
-    retry -> registry [label="invalidate token", constraint=false];
-    retry -> queue [label="retry / dead-letter", constraint=false];
-    fcm_adapter -> vault [label="credentials", constraint=false];
-    apns_adapter -> vault [label="credentials", constraint=false];
-  }
-  fcm [label="FCM", shape=box, style="dashed,filled"];
-  apns [label="APNs", shape=box, style="dashed,filled"];
+    gateway -> auth [label="I4"];
+    gateway -> registry [label="I5"];
+    gateway -> orchestrator [label="I6"];
+    orchestrator -> registry [label="I5", constraint=false];
+    auth -> vault [label="I12"];
+    orchestrator -> vault [label="I12", constraint=false];
 
-  customer -> gateway [label="HTTPS"];
-  sdk -> gateway [label="HTTPS"];
-  fcm_adapter -> fcm [label="HTTP v1"];
-  apns_adapter -> apns [label="HTTP/2 + JWT"];
-  fcm -> sdk [style=dotted, dir=both, constraint=false];
-  apns -> sdk [style=dotted, dir=both, constraint=false];
+    registry -> records [label="I7"];
+    orchestrator -> queue [label="I9"];
+    orchestrator -> status [label="I10"];
+    queue -> dispatch [style=invis];
+    queue -> campaign [style=invis];
+    queue -> privacy [style=invis];
+    dispatch -> registry [label="I5", constraint=false];
+    dispatch -> queue [label="I9", constraint=false];
+    dispatch -> status [label="I10", constraint=false];
+    campaign -> registry [label="I5", constraint=false];
+    campaign -> queue [label="I9", constraint=false];
+    campaign -> status [label="I10", constraint=false];
+    privacy -> registry [label="I5", constraint=false];
+    privacy -> queue [label="I9", constraint=false];
+    privacy -> status [label="I10", constraint=false];
+    retry -> registry [label="I5", constraint=false];
+    retry -> queue [label="I9", constraint=false];
+    android -> vault [label="I12", constraint=false];
+    ios -> vault [label="I12", constraint=false];
+  }
+
+  fcm [label="FCM", style="dashed,filled"];
+  apns [label="APNs", style="dashed,filled"];
+
+  customer -> gateway [label="I1, I3 / HTTPS"];
+  sdk -> gateway [label="I2 / HTTPS"];
+  android -> fcm [label="I13 / HTTP v1"];
+  ios -> apns [label="I14 / HTTP/2"];
+  fcm -> sdk [label="Android OS delivery", style=dotted, arrowhead=normal, color="#64748b", constraint=false];
+  apns -> sdk [label="iOS delivery", style=dotted, arrowhead=normal, color="#64748b", constraint=false];
+
+  legend [shape=plain, label=<
+    <TABLE BORDER="1" COLOR="#71717a" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+      <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#ededed"><B>Legend</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Dashed + open arrow</B></TD><TD ALIGN="LEFT">Dependency: consumer points to supplier. I1-I14 name contracts in the report.</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Dashed + hollow triangle</B></TD><TD ALIGN="LEFT">Interface realization: the implementing adapter points to IPushProvider.</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Solid + filled diamond</B></TD><TD ALIGN="LEFT">Composition: Host App owns and embeds Client SDK. The diamond marks the whole.</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Dotted + filled arrow</B></TD><TD ALIGN="LEFT">Provider delivery via the mobile OS. A runtime annotation for best-effort push.</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>Shapes and boundaries</B></TD><TD ALIGN="LEFT">Tabbed box: component. Cylinder: logical store. Dashed box: external system.</TD></TR>
+    </TABLE>
+  >];
+  fcm -> legend [style=invis];
+  apns -> legend [style=invis];
 }
