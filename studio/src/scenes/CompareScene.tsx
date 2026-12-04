@@ -1,22 +1,35 @@
 import { Badge, SimpleGrid, Stack, Text } from "@mantine/core";
-import { options } from "../data";
+import { metrics, options } from "../data";
+import { PageHeader } from "../ui/PageHeader";
 
 export function CompareScene() {
   return (
-    <Stack gap={40}>
-      <div>
-        <Text size="sm" c="dimmed">
-          انتخاب معماری
-        </Text>
-        <Text mt={8} fz={28} fw={650} lh={1.3} maw={480}>
-          مونولیت ماژولار برای این تیم و این مهلت.
-        </Text>
-      </div>
+    <Stack gap="lg">
+      <PageHeader kicker="انتخاب معماری" title="مونولیت ماژولار برای این تیم و این مهلت" />
 
-      <SimpleGrid cols={{ base: 1, xs: 2 }} spacing={48}>
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <OptionCard option={options.a} />
         <OptionCard option={options.b} />
       </SimpleGrid>
+
+      <table className="metrics-table">
+        <thead>
+          <tr>
+            <th>معیار</th>
+            <th>{options.a.title}</th>
+            <th>{options.b.title}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {metrics.map((row) => (
+            <tr key={row.name}>
+              <td>{row.name}</td>
+              <td>{row.a}</td>
+              <td>{row.b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Stack>
   );
 }
@@ -27,29 +40,39 @@ function OptionCard({
   option: (typeof options)["a"] | (typeof options)["b"];
 }) {
   return (
-    <Stack gap={16}>
+    <Stack gap="md" p="lg" className={option.chosen ? "option-card is-chosen" : "option-card"}>
       {option.chosen ? (
-        <Badge color="teal">منتخب</Badge>
+        <Badge color="teal" variant="filled">
+          منتخب
+        </Badge>
       ) : (
         <Badge variant="outline" color="gray">
           این نسخه نه
         </Badge>
       )}
-      <Text fz={22} fw={650}>
+      <Text fz={20} fw={650} lh={1.4}>
         {option.title}
       </Text>
-      <Text size="sm" lh={1.9} c="gray.3">
+      <Text size="sm" lh={1.9} c="dimmed">
         {option.pitch}
       </Text>
-      <Stack gap={8} mt={4}>
+      <Stack gap={6} mt={4}>
+        <Text size="xs" c="dimmed">
+          مزیت
+        </Text>
         {option.pros.map((item) => (
           <Text key={item} size="sm" lh={1.7}>
-            + {item}
+            {item}
           </Text>
         ))}
+      </Stack>
+      <Stack gap={6}>
+        <Text size="xs" c="dimmed">
+          محدودیت
+        </Text>
         {option.cons.map((item) => (
           <Text key={item} size="sm" lh={1.7} c="dimmed">
-            − {item}
+            {item}
           </Text>
         ))}
       </Stack>

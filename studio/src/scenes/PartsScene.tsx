@@ -1,5 +1,6 @@
-import { NavLink, Stack, Text } from "@mantine/core";
+import { Button, Paper, Stack, Text } from "@mantine/core";
 import { parts } from "../data";
+import { PageHeader } from "../ui/PageHeader";
 
 type Props = {
   activeId: string;
@@ -10,35 +11,39 @@ export function PartsScene({ activeId, onSelect }: Props) {
   const active = parts.find((part) => part.id === activeId) ?? parts[0];
 
   return (
-    <div className="scene-split">
-      <Stack gap={4}>
-        {parts.map((part) => (
-          <NavLink
-            key={part.id}
-            component="button"
-            label={part.title}
-            active={part.id === active.id}
-            onClick={() => onSelect(part.id)}
-            variant="subtle"
-          />
-        ))}
-      </Stack>
+    <Stack gap="md">
+      <PageHeader kicker={`${parts.length} مولفه`} title={active.title} />
 
-      <Stack gap="lg" maw={520} pt={8}>
-        <Text size="sm" c="dimmed">
-          یک مولفه در هر لحظه
-        </Text>
-        <Text fz={28} fw={650} lh={1.3}>
-          {active.title}
-        </Text>
-        <Text lh={1.9}>{active.job}</Text>
-        <Text size="sm" c="dimmed">
-          وابسته به {active.depends}
-        </Text>
-        <Text size="sm" c="teal.4">
-          {active.qa}
-        </Text>
-      </Stack>
-    </div>
+      <nav className="parts-nav" aria-label="فهرست مولفه‌ها">
+        {parts.map((part) => (
+          <Button
+            key={part.id}
+            size="compact-sm"
+            radius="xl"
+            variant={part.id === active.id ? "filled" : "light"}
+            color="teal"
+            onClick={() => onSelect(part.id)}
+          >
+            {part.title}
+          </Button>
+        ))}
+      </nav>
+
+      <Paper p="lg" withBorder>
+        <Stack gap="lg">
+          <Stack gap="md">
+            {active.job.map((paragraph, index) => (
+              <Text key={index} lh={1.95}>
+                {paragraph}
+              </Text>
+            ))}
+          </Stack>
+          <Text size="sm" c="dimmed">
+            وابسته به {active.depends}
+          </Text>
+          <Text className="parts-qa">{active.qa}</Text>
+        </Stack>
+      </Paper>
+    </Stack>
   );
 }

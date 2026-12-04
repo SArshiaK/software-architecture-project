@@ -2,11 +2,10 @@ import { boxPort, orthoPath } from "./geometry";
 import { diagramNodes, edgeSpecs, platform, type RelKind } from "./model";
 
 const stroke: Record<RelKind, string> = {
-  association: "#94a3b8",
-  dependency: "#94a3b8",
-  realization: "#5eead4",
-  composition: "#e2e8f0",
-  assembly: "#2dd4bf",
+  association: "var(--diagram-edge)",
+  dependency: "var(--diagram-edge)",
+  realization: "var(--diagram-signal)",
+  composition: "var(--diagram-composition)",
 };
 
 const nodesById = Object.fromEntries(diagramNodes.map((node) => [node.id, node]));
@@ -22,18 +21,13 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
       .filter((edge) => edge.from === selectedId || edge.to === selectedId)
       .flatMap((edge) => [edge.id, edge.from, edge.to]),
   );
-
-  const workers = nodesById.workers;
-  const port = nodesById.port;
-  const ball = boxPort(workers, "bottom", 0.85);
-  const socket = boxPort(port, "top", 0.2);
-
   return (
     <svg
+      className="architecture-svg"
       viewBox="0 0 1420 980"
+      preserveAspectRatio="xMinYMin meet"
       role="img"
       aria-labelledby="uml-title uml-desc"
-      style={{ width: "100%", height: "auto", display: "block" }}
     >
       <title id="uml-title">UML component diagram of the push notification SDK</title>
       <desc id="uml-desc">
@@ -43,31 +37,42 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
 
       <defs>
         <marker id="dep" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-          <path d="M0,0 L10,4 L0,8" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+          <path d="M0,0 L10,4 L0,8" fill="none" stroke="var(--diagram-edge)" strokeWidth="1.2" />
         </marker>
         <marker id="dep-on" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-          <path d="M0,0 L10,4 L0,8" fill="none" stroke="#5eead4" strokeWidth="1.4" />
+          <path d="M0,0 L10,4 L0,8" fill="none" stroke="var(--diagram-signal)" strokeWidth="1.4" />
         </marker>
         <marker id="real" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto">
-          <path d="M0,0 L12,5 L0,10 Z" fill="#0b1220" stroke="#5eead4" strokeWidth="1.2" />
+          <path d="M0,0 L12,5 L0,10 Z" fill="var(--diagram-halo)" stroke="var(--diagram-signal)" strokeWidth="1.2" />
         </marker>
         <marker id="diamond" markerWidth="12" markerHeight="10" refX="1" refY="5" orient="auto">
-          <path d="M0,5 L6,0 L12,5 L6,10 Z" fill="#e2e8f0" />
+          <path d="M0,5 L6,0 L12,5 L6,10 Z" fill="var(--diagram-composition)" />
         </marker>
       </defs>
 
-      <rect x={platform.x} y={platform.y} width={platform.w} height={platform.h} fill="#10192e" stroke="#1e3a5f" />
-      <text x={platform.x + 18} y={platform.y + 24} fill="#5eead4" fontSize="13" fontFamily="IBM Plex Sans, sans-serif">
+      <rect
+        x={platform.x}
+        y={platform.y}
+        width={platform.w}
+        height={platform.h}
+        fill="var(--diagram-platform)"
+        stroke="var(--diagram-platform-stroke)"
+      />
+      <text x={platform.x + 18} y={platform.y + 24} fill="var(--diagram-signal)" fontSize="13" fontFamily="IBM Plex Sans, sans-serif">
         «component» Notification Platform · Modular Monolith
       </text>
-      <text x={platform.x + 18} y={platform.y + 42} fill="#64748b" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+      <text x={platform.x + 18} y={platform.y + 42} fill="var(--diagram-stereo)" fontSize="11" fontFamily="IBM Plex Mono, monospace">
         composition by containment
       </text>
 
       {diagramNodes.map((node) => {
         const on = node.id === selectedId || linked.has(node.id);
-        const fill = node.kind === "interface" ? "#0f172a" : "#192134";
-        const border = on ? "#5eead4" : node.kind === "external" ? "#334155" : "rgba(255,255,255,0.16)";
+        const fill = node.kind === "interface" ? "var(--diagram-interface)" : "var(--diagram-node)";
+        const border = on
+          ? "var(--diagram-signal)"
+          : node.kind === "external"
+            ? "var(--diagram-external-stroke)"
+            : "var(--diagram-node-stroke)";
         return (
           <g
             key={node.id}
@@ -98,7 +103,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
               x={node.x + node.w / 2}
               y={node.y + 24}
               textAnchor="middle"
-              fill="#64748b"
+              fill="var(--diagram-stereo)"
               fontSize="10"
               fontFamily="IBM Plex Mono, monospace"
             >
@@ -108,7 +113,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
               x={node.x + node.w / 2}
               y={node.y + 46}
               textAnchor="middle"
-              fill="#f8fafc"
+              fill="var(--diagram-title)"
               fontSize="14"
               fontFamily="IBM Plex Sans, sans-serif"
             >
@@ -126,7 +131,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
         const d = orthoPath(start, end, edge.via);
         const on = linked.has(edge.id);
         const dashed = edge.kind === "dependency" || edge.kind === "realization";
-        const color = on ? "#5eead4" : stroke[edge.kind];
+        const color = on ? "var(--diagram-signal)" : stroke[edge.kind];
         const markerEnd =
           edge.kind === "realization"
             ? "url(#real)"
@@ -141,7 +146,7 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
               d={d}
               fill="none"
               stroke={color}
-              strokeWidth={on || edge.kind === "assembly" ? 1.8 : 1.35}
+              strokeWidth={on ? 1.8 : 1.35}
               strokeDasharray={dashed ? "6 4" : undefined}
               markerEnd={markerEnd}
               markerStart={edge.fromMarker === "diamond" ? "url(#diamond)" : undefined}
@@ -149,25 +154,42 @@ export function ArchitectureDiagram({ selectedId, onSelect }: Props) {
             <text
               x={edge.labelAt[0]}
               y={edge.labelAt[1]}
-              fill={on ? "#99f6e4" : "#94a3b8"}
+              fill={on ? "var(--diagram-signal)" : "var(--diagram-edge)"}
               fontSize="11"
               fontFamily="IBM Plex Mono, monospace"
               textAnchor="middle"
-              stroke="#0b1220"
+              stroke="var(--diagram-halo)"
               strokeWidth="4"
               paintOrder="stroke"
             >
               {edge.label}
             </text>
+            {edge.multiplicity
+              ? (
+                  [
+                    { value: edge.multiplicity.from, at: edge.multiplicity.fromAt },
+                    { value: edge.multiplicity.to, at: edge.multiplicity.toAt },
+                  ] as const
+                ).map(({ value, at }) => (
+                  <text
+                    key={value}
+                    x={at[0]}
+                    y={at[1]}
+                    fill={on ? "var(--diagram-signal)" : "var(--diagram-edge)"}
+                    fontSize="11"
+                    fontFamily="IBM Plex Mono, monospace"
+                    textAnchor="middle"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="4"
+                    paintOrder="stroke"
+                  >
+                    {value}
+                  </text>
+                ))
+              : null}
           </g>
         );
       })}
-
-      <g fill="none" stroke="#2dd4bf" strokeWidth="1.7">
-        <circle cx={ball.x} cy={ball.y + 22} r="7" />
-        <path d={`M${ball.x} ${ball.y} V${ball.y + 15}`} />
-        <path d={`M${socket.x - 12} ${socket.y} A12 12 0 0 1 ${socket.x + 12} ${socket.y}`} />
-      </g>
     </svg>
   );
 }

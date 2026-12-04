@@ -1,11 +1,6 @@
 export type Side = "left" | "right" | "top" | "bottom";
 
-export type RelKind =
-  | "association"
-  | "dependency"
-  | "realization"
-  | "composition"
-  | "assembly";
+export type RelKind = "association" | "dependency" | "realization" | "composition";
 
 export type NodeKind = "component" | "interface" | "external";
 
@@ -33,6 +28,7 @@ export type EdgeSpec = {
   via?: [number, number][];
   labelAt: [number, number];
   fromMarker?: "diamond";
+  multiplicity?: { from: string; to: string; fromAt: [number, number]; toAt: [number, number] };
 };
 
 export const diagramNodes: DiagramNode[] = [
@@ -99,7 +95,7 @@ export const edgeSpecs: EdgeSpec[] = [
     id: "e-gw-auth",
     from: "gw",
     to: "auth",
-    kind: "association",
+    kind: "dependency",
     label: "uses",
     fromSide: "right",
     toSide: "left",
@@ -147,7 +143,7 @@ export const edgeSpecs: EdgeSpec[] = [
     id: "e-orch-reg",
     from: "orch",
     to: "reg",
-    kind: "association",
+    kind: "dependency",
     label: "resolve",
     fromSide: "left",
     toSide: "right",
@@ -194,12 +190,13 @@ export const edgeSpecs: EdgeSpec[] = [
       [612, 476],
     ],
     labelAt: [640, 466],
+    multiplicity: { from: "1", to: "1..*", fromAt: [704, 458], toAt: [634, 503] },
   },
   {
     id: "e-workers-retry",
     from: "workers",
     to: "retry",
-    kind: "association",
+    kind: "dependency",
     label: "handoff",
     fromSide: "right",
     toSide: "left",
@@ -237,14 +234,26 @@ export const edgeSpecs: EdgeSpec[] = [
       [1172, 600],
       [1172, 260],
     ],
-    labelAt: [1200, 400],
+    labelAt: [1060, 592],
   },
   {
-    id: "e-assembly",
+    id: "e-retry-queue",
+    from: "retry",
+    to: "queue",
+    kind: "dependency",
+    label: "requeue",
+    fromSide: "top",
+    toSide: "bottom",
+    fromT: 0.5,
+    toT: 0.85,
+    labelAt: [900, 480],
+  },
+  {
+    id: "e-use-port",
     from: "workers",
     to: "port",
-    kind: "assembly",
-    label: "assembly",
+    kind: "dependency",
+    label: "«use»",
     fromSide: "bottom",
     toSide: "top",
     fromT: 0.85,
@@ -317,32 +326,44 @@ export const edgeSpecs: EdgeSpec[] = [
     ],
     labelAt: [1080, 922],
   },
+  {
+    id: "e-fcm-vault",
+    from: "fcmAd",
+    to: "vault",
+    kind: "dependency",
+    label: "credentials",
+    fromSide: "bottom",
+    toSide: "right",
+    fromT: 0.3,
+    toT: 0.5,
+    via: [
+      [568, 904],
+      [1204, 904],
+      [1204, 116],
+    ],
+    labelAt: [760, 896],
+  },
+  {
+    id: "e-apns-vault",
+    from: "apnsAd",
+    to: "vault",
+    kind: "dependency",
+    label: "credentials",
+    fromSide: "right",
+    toSide: "right",
+    fromT: 0.22,
+    toT: 0.667,
+    via: [
+      [1192, 800],
+      [1192, 128],
+    ],
+    labelAt: [1090, 792],
+  },
 ];
-
-export const nodeCopy: Record<string, { title: string; body: string; rel: string }> = {
-  host: { title: "Host App", body: "Embeds the client SDK.", rel: "Composition with Client SDK" },
-  sdk: { title: "Client SDK", body: "Permission, token, display, open events.", rel: "Dependency to API Gateway" },
-  cust: { title: "Customer API", body: "Triggers send and reads status.", rel: "Dependency to API Gateway" },
-  gw: { title: "API Gateway", body: "HTTPS entry; returns 202.", rel: "Association to Auth" },
-  auth: { title: "Auth", body: "App-scoped API keys.", rel: "Dependency to Secrets Vault" },
-  vault: { title: "Secrets Vault", body: "Encrypted provider credentials.", rel: "Read-only from Auth" },
-  reg: { title: "Device Registry", body: "Tokens, consent, opt-out.", rel: "Association with Orchestrator" },
-  orch: { title: "Orchestrator", body: "Validate, expand audience, enqueue.", rel: "Dependency to Queue and Status" },
-  status: { title: "Status Store", body: "Read model, separate from the queue.", rel: "Updated by Orchestrator and Workers" },
-  queue: { title: "Message Queue", body: "Durable accepted messages.", rel: "Association 1 to 1..* Workers" },
-  workers: { title: "Workers", body: "Stateless delivery.", rel: "Assembly to IPushProvider" },
-  retry: { title: "Retry / DLQ", body: "Backoff and dead-letter.", rel: "Invalidates tokens in Registry" },
-  port: { title: "IPushProvider", body: "Stable send/report contract.", rel: "Realized by adapters" },
-  fcmAd: { title: "FCM Adapter", body: "Google HTTP v1 mapping.", rel: "Realization of IPushProvider" },
-  apnsAd: { title: "APNs Adapter", body: "Apple token API mapping.", rel: "Realization of IPushProvider" },
-  fcm: { title: "FCM", body: "External; device delivery is best-effort.", rel: "Outside our guarantee" },
-  apns: { title: "APNs", body: "External iOS provider.", rel: "Outside our guarantee" },
-};
 
 export const legend = [
   { kind: "composition" as const, title: "Composition", sample: "filled diamond" },
-  { kind: "association" as const, title: "Association", sample: "solid line" },
+  { kind: "association" as const, title: "Association", sample: "solid line, no arrow" },
   { kind: "dependency" as const, title: "Dependency", sample: "dashed open arrow" },
-  { kind: "assembly" as const, title: "Assembly", sample: "ball and socket" },
   { kind: "realization" as const, title: "Realization", sample: "dashed hollow triangle" },
 ];

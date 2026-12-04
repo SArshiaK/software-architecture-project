@@ -6,9 +6,11 @@ import {
   NavLink,
   Stack,
   Text,
+  Tooltip,
 } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
+  IconCode,
   IconGitCompare,
   IconListDetails,
   IconRoute,
@@ -18,50 +20,64 @@ import { type Room } from "./data";
 import { CanvasScene } from "./scenes/CanvasScene";
 import { CompareScene } from "./scenes/CompareScene";
 import { DecisionsScene } from "./scenes/DecisionsScene";
+import { MermaidScene } from "./scenes/MermaidScene";
 import { PartsScene } from "./scenes/PartsScene";
+import { ThemeToggle } from "./ui/ThemeToggle";
 
 const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }[] = [
   { id: "canvas", label: "نمودار مولفه", detail: "UML با روابط", icon: IconRoute },
+  { id: "mermaid", label: "Mermaid", detail: "نسخهٔ متنی UML", icon: IconCode },
   { id: "compare", label: "دو گزینه", detail: "مزایا و معایب", icon: IconGitCompare },
   { id: "parts", label: "مولفه‌ها", detail: "مسئولیت هر قطعه", icon: IconTopologyStar3 },
   { id: "decisions", label: "تصمیم‌ها", detail: "شش ADR", icon: IconListDetails },
 ];
 
 export default function App() {
-  const [opened, { toggle, close }] = useDisclosure();
+  const [opened, { toggle, close }] = useDisclosure(true);
+  const isMobile = useMediaQuery("(max-width: 48em)");
   const [room, setRoom] = useState<Room>("canvas");
   const [stageId, setStageId] = useState("");
-  const [partId, setPartId] = useState("sdk");
+  const [partId, setPartId] = useState("host");
   const [decisionIndex, setDecisionIndex] = useState(0);
   const current = rooms.find((item) => item.id === room) ?? rooms[0];
 
   return (
     <AppShell
       layout="alt"
-      padding="xl"
-      header={{ height: 64 }}
-      navbar={{ width: 280, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      h="100dvh"
+      padding={{ base: "md", sm: "lg" }}
+      header={{ height: 56 }}
+      navbar={{
+        width: 280,
+        breakpoint: "sm",
+        collapsed: { mobile: !opened, desktop: !opened },
+      }}
     >
       <AppShell.Header px="lg">
         <Group h="100%" justify="space-between">
           <Group gap="sm">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Tooltip label={opened ? "بستن منو" : "باز کردن منو"} position="bottom">
+              <Burger
+                opened={opened}
+                onClick={toggle}
+                size="sm"
+                aria-label={opened ? "بستن منو" : "باز کردن منو"}
+              />
+            </Tooltip>
             <div>
               <Text size="sm" c="dimmed">
-                فاز اول · معماری نرم‌افزار
+                معماری نرم‌افزار
               </Text>
               <Text fw={650}>{current.label}</Text>
             </div>
           </Group>
-          <Text size="sm" c="dimmed" visibleFrom="md">
-            عرفان آجورلو · متین قنبری · امیرمحمد کهفی
-          </Text>
+          <ThemeToggle />
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="md">
-        <AppShell.Section>
-          <Text px="sm" mb="lg" fw={650}>
+        <AppShell.Section mb="md">
+          <Text fw={650} px="sm">
             استودیوی معماری
           </Text>
         </AppShell.Section>
@@ -75,9 +91,12 @@ export default function App() {
                 description={item.detail}
                 leftSection={<item.icon size={18} />}
                 active={room === item.id}
+                color="teal"
                 onClick={() => {
                   setRoom(item.id);
-                  close();
+                  if (isMobile) {
+                    close();
+                  }
                 }}
               />
             ))}
@@ -85,10 +104,11 @@ export default function App() {
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>
+      <AppShell.Main style={{ containerType: "inline-size" }}>
         {room === "canvas" ? (
           <CanvasScene activeId={stageId} onSelect={setStageId} />
         ) : null}
+        {room === "mermaid" ? <MermaidScene /> : null}
         {room === "compare" ? <CompareScene /> : null}
         {room === "parts" ? (
           <PartsScene activeId={partId} onSelect={setPartId} />
