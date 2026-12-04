@@ -15,7 +15,7 @@ export function DecisionsScene({ index, onIndex }: Props) {
     <Stack gap="md">
       <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
         <PageHeader
-          kicker={`${index + 1} از ${decisions.length}`}
+          kicker={`${index + 1} of ${decisions.length}`}
           title={item.title}
         />
         <Text dir="ltr" ff="monospace" size="sm" c="dimmed" pt={4}>
@@ -23,7 +23,7 @@ export function DecisionsScene({ index, onIndex }: Props) {
         </Text>
       </Group>
 
-      <nav className="adr-steps" aria-label="فهرست تصمیم‌ها">
+      <nav className="adr-steps" aria-label="Decision list">
         {decisions.map((decision, step) => (
           <Button
             key={decision.id}
@@ -42,35 +42,35 @@ export function DecisionsScene({ index, onIndex }: Props) {
         <Button
           variant="default"
           size="compact-sm"
-          leftSection={<IconArrowRight size={14} />}
+          leftSection={<IconArrowLeft size={14} />}
           disabled={index === 0}
           onClick={() => onIndex(index - 1)}
         >
-          قبلی
+          Previous
         </Button>
         <Button
           color="teal"
           size="compact-sm"
-          rightSection={<IconArrowLeft size={14} />}
+          rightSection={<IconArrowRight size={14} />}
           disabled={index === decisions.length - 1}
           onClick={() => onIndex(index + 1)}
         >
-          بعدی
+          Next
         </Button>
       </Group>
 
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
         <Paper p="lg" withBorder>
-          <Field label="زمینه" paragraphs={item.context} />
+          <Field label="Context" paragraphs={item.context} />
         </Paper>
         <Paper p="lg" withBorder>
-          <Field label="تصمیم" paragraphs={item.decision} />
+          <Field label="Decision" paragraphs={item.decision} />
         </Paper>
         <Paper p="lg" withBorder>
-          <Field label="گزینهٔ ردشده" paragraphs={item.rejected} />
+          <Field label="Alternative" paragraphs={item.rejected} />
         </Paper>
         <Paper p="lg" withBorder>
-          <Field label="پیامد" paragraphs={item.consequence} />
+          <Field label="Consequences" paragraphs={item.consequence} />
         </Paper>
       </SimpleGrid>
     </Stack>

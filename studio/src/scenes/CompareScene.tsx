@@ -5,7 +5,7 @@ import { PageHeader } from "../ui/PageHeader";
 export function CompareScene() {
   return (
     <Stack gap="lg">
-      <PageHeader kicker="انتخاب معماری" title="مونولیت ماژولار برای این تیم و این مهلت" />
+      <PageHeader kicker="Architecture options" title="Modular monolith and microservices" />
 
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
         <OptionCard option={options.a} />
@@ -15,7 +15,7 @@ export function CompareScene() {
       <table className="metrics-table">
         <thead>
           <tr>
-            <th>معیار</th>
+            <th>Criterion</th>
             <th>{options.a.title}</th>
             <th>{options.b.title}</th>
           </tr>
@@ -43,11 +43,11 @@ function OptionCard({
     <Stack gap="md" p="lg" className={option.chosen ? "option-card is-chosen" : "option-card"}>
       {option.chosen ? (
         <Badge color="teal" variant="filled">
-          منتخب
+          Selected
         </Badge>
       ) : (
         <Badge variant="outline" color="gray">
-          این نسخه نه
+          Alternative
         </Badge>
       )}
       <Text fz={20} fw={650} lh={1.4}>
@@ -58,7 +58,7 @@ function OptionCard({
       </Text>
       <Stack gap={6} mt={4}>
         <Text size="xs" c="dimmed">
-          مزیت
+          Advantages
         </Text>
         {option.pros.map((item) => (
           <Text key={item} size="sm" lh={1.7}>
@@ -68,7 +68,7 @@ function OptionCard({
       </Stack>
       <Stack gap={6}>
         <Text size="xs" c="dimmed">
-          محدودیت
+          Trade-offs
         </Text>
         {option.cons.map((item) => (
           <Text key={item} size="sm" lh={1.7} c="dimmed">

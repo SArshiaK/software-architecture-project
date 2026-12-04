@@ -12,9 +12,9 @@ export function PartsScene({ activeId, onSelect }: Props) {
 
   return (
     <Stack gap="md">
-      <PageHeader kicker={`${parts.length} مولفه`} title={active.title} />
+      <PageHeader kicker={`${parts.length} components`} title={active.title} />
 
-      <nav className="parts-nav" aria-label="فهرست مولفه‌ها">
+      <nav className="parts-nav" aria-label="Component list">
         {parts.map((part) => (
           <Button
             key={part.id}
@@ -39,7 +39,7 @@ export function PartsScene({ activeId, onSelect }: Props) {
             ))}
           </Stack>
           <Text size="sm" c="dimmed">
-            وابسته به {active.depends}
+            Dependencies: {active.depends}
           </Text>
           <Text className="parts-qa">{active.qa}</Text>
         </Stack>

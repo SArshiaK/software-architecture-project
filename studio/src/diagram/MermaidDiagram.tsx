@@ -19,7 +19,7 @@ const lightTheme = {
   titleColor: "#1E3A5F",
   edgeLabelBackground: "#FFFFFF",
   tertiaryTextColor: "#0F172A",
-  fontFamily: "Inter, Vazirmatn, sans-serif",
+  fontFamily: "Inter, sans-serif",
 };
 
 const darkTheme = {
@@ -38,10 +38,8 @@ const darkTheme = {
   titleColor: "#5EEAD4",
   edgeLabelBackground: "#0b1220",
   tertiaryTextColor: "#F8FAFC",
-  fontFamily: "Inter, Vazirmatn, sans-serif",
+  fontFamily: "Inter, sans-serif",
 };
-
-export { architectureMermaid };
 
 export function MermaidDiagram() {
   const scheme = useComputedColorScheme("dark");

@@ -40,8 +40,8 @@ export function CanvasScene({ activeId, onSelect }: Props) {
             <ZoomViewport
               fillWidth
               extra={
-                <Tooltip label="بستن">
-                  <ActionIcon variant="subtle" color="gray" size="md" onClick={close} aria-label="بستن تمام‌صفحه">
+                <Tooltip label="Close">
+                  <ActionIcon variant="subtle" color="gray" size="md" onClick={close} aria-label="Exit full screen">
                     <IconX size={18} />
                   </ActionIcon>
                 </Tooltip>

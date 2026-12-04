@@ -7,12 +7,12 @@ export function ThemeToggle() {
   const dark = scheme === "dark";
 
   return (
-    <Tooltip label={dark ? "حالت روشن" : "حالت تیره"} position="bottom">
+    <Tooltip label={dark ? "Light mode" : "Dark mode"} position="bottom">
       <ActionIcon
         variant="subtle"
         color="gray"
         size="lg"
-        aria-label={dark ? "حالت روشن" : "حالت تیره"}
+        aria-label={dark ? "Light mode" : "Dark mode"}
         onClick={() => setColorScheme(dark ? "light" : "dark")}
       >
         {dark ? <IconSun size={18} /> : <IconMoon size={18} />}

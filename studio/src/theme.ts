@@ -1,9 +1,9 @@
 import { createTheme } from "@mantine/core";
 
 export const theme = createTheme({
-  fontFamily: "Vazirmatn, Inter, Tahoma, sans-serif",
+  fontFamily: "Inter, sans-serif",
   fontFamilyMonospace: "IBM Plex Mono, ui-monospace, monospace",
-  headings: { fontFamily: "Vazirmatn, Inter, Tahoma, sans-serif", fontWeight: "650" },
+  headings: { fontFamily: "Inter, sans-serif", fontWeight: "650" },
   primaryColor: "teal",
   defaultRadius: 8,
   cursorType: "pointer",

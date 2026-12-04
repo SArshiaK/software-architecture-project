@@ -66,12 +66,12 @@ export function ZoomViewport({ children, onFullscreen, extra, fillWidth }: Props
   return (
     <div className="zoom-viewport">
       <Group className="zoom-toolbar" gap={6} wrap="nowrap">
-        <Tooltip label="کوچک‌نمایی">
+        <Tooltip label="Zoom out">
           <ActionIcon
             variant="filled"
             color="teal"
             size="md"
-            aria-label="کوچک‌نمایی"
+            aria-label="Zoom out"
             onClick={() => setClamped((current) => current - step)}
             disabled={zoom <= minZoom}
           >
@@ -81,24 +81,24 @@ export function ZoomViewport({ children, onFullscreen, extra, fillWidth }: Props
         <Text size="xs" w={40} ta="center" ff="monospace">
           {Math.round(zoom * 100)}%
         </Text>
-        <Tooltip label="بزرگ‌نمایی">
+        <Tooltip label="Zoom in">
           <ActionIcon
             variant="filled"
             color="teal"
             size="md"
-            aria-label="بزرگ‌نمایی"
+            aria-label="Zoom in"
             onClick={() => setClamped((current) => current + step)}
             disabled={zoom >= maxZoom}
           >
             <IconPlus size={16} />
           </ActionIcon>
         </Tooltip>
-        <Tooltip label="اندازه اصلی">
+        <Tooltip label="Actual size">
           <ActionIcon
             variant="light"
             color="gray"
             size="md"
-            aria-label="بازنشانی زوم"
+            aria-label="Reset zoom"
             onClick={() => setZoom(1)}
             disabled={zoom === 1}
           >
@@ -106,12 +106,12 @@ export function ZoomViewport({ children, onFullscreen, extra, fillWidth }: Props
           </ActionIcon>
         </Tooltip>
         {onFullscreen ? (
-          <Tooltip label="تمام‌صفحه">
+          <Tooltip label="Full screen">
             <ActionIcon
               variant="filled"
               color="teal"
               size="md"
-              aria-label="نمایش تمام‌صفحه"
+              aria-label="Enter full screen"
               onClick={onFullscreen}
             >
               <IconMaximize size={16} />

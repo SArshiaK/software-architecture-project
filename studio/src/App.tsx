@@ -25,11 +25,11 @@ import { PartsScene } from "./scenes/PartsScene";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
 const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }[] = [
-  { id: "canvas", label: "نمودار مولفه", detail: "UML با روابط", icon: IconRoute },
-  { id: "mermaid", label: "Mermaid", detail: "نسخهٔ متنی UML", icon: IconCode },
-  { id: "compare", label: "دو گزینه", detail: "مزایا و معایب", icon: IconGitCompare },
-  { id: "parts", label: "مولفه‌ها", detail: "مسئولیت هر قطعه", icon: IconTopologyStar3 },
-  { id: "decisions", label: "تصمیم‌ها", detail: "شش ADR", icon: IconListDetails },
+  { id: "canvas", label: "Component diagram", detail: "UML relationships", icon: IconRoute },
+  { id: "mermaid", label: "Mermaid", detail: "Text-based UML", icon: IconCode },
+  { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare },
+  { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3 },
+  { id: "decisions", label: "Decisions", detail: "Architecture decision records", icon: IconListDetails },
 ];
 
 export default function App() {
@@ -56,17 +56,17 @@ export default function App() {
       <AppShell.Header px="lg">
         <Group h="100%" justify="space-between">
           <Group gap="sm">
-            <Tooltip label={opened ? "بستن منو" : "باز کردن منو"} position="bottom">
+            <Tooltip label={opened ? "Close menu" : "Open menu"} position="bottom">
               <Burger
                 opened={opened}
                 onClick={toggle}
                 size="sm"
-                aria-label={opened ? "بستن منو" : "باز کردن منو"}
+                aria-label={opened ? "Close menu" : "Open menu"}
               />
             </Tooltip>
             <div>
               <Text size="sm" c="dimmed">
-                معماری نرم‌افزار
+                Software Architecture
               </Text>
               <Text fw={650}>{current.label}</Text>
             </div>
@@ -78,7 +78,7 @@ export default function App() {
       <AppShell.Navbar p="md">
         <AppShell.Section mb="md">
           <Text fw={650} px="sm">
-            استودیوی معماری
+            Architecture Studio
           </Text>
         </AppShell.Section>
         <AppShell.Section grow>

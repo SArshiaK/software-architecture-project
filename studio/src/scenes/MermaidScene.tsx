@@ -2,7 +2,7 @@ import { Accordion, ActionIcon, Code, Modal, Stack, Tooltip } from "@mantine/cor
 import { useDisclosure } from "@mantine/hooks";
 import { IconX } from "@tabler/icons-react";
 import { RelationshipLegend } from "../diagram/Legend";
-import { architectureMermaid } from "../diagram/MermaidDiagram";
+import { architectureMermaid } from "../diagram/mermaidSource";
 import { MermaidViewport } from "../diagram/MermaidViewport";
 
 export function MermaidScene() {
@@ -17,7 +17,7 @@ export function MermaidScene() {
 
       <Accordion variant="separated" radius={12}>
         <Accordion.Item value="source">
-          <Accordion.Control>متن منبع Mermaid</Accordion.Control>
+          <Accordion.Control>Mermaid source</Accordion.Control>
           <Accordion.Panel>
             <Code block dir="ltr" style={{ whiteSpace: "pre", overflow: "auto" }}>
               {architectureMermaid}
@@ -41,8 +41,8 @@ export function MermaidScene() {
           {opened ? (
             <MermaidViewport
               extra={
-                <Tooltip label="بستن">
-                  <ActionIcon variant="subtle" color="gray" size="md" onClick={close} aria-label="بستن تمام‌صفحه">
+                <Tooltip label="Close">
+                  <ActionIcon variant="subtle" color="gray" size="md" onClick={close} aria-label="Exit full screen">
                     <IconX size={18} />
                   </ActionIcon>
                 </Tooltip>
