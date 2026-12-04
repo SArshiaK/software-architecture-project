@@ -5,3 +5,11 @@
 - [Component diagram](phase-1/components.svg) — Scalable export. The [Graphviz source](phase-1/components.dot) is editable.
 
 Open `phase-1/index.html` in a browser to read the report offline. Keep the report and diagram in the same folder.
+
+To regenerate `phase-1/components.svg` (fixed grid layout; relations stay in `components.dot`):
+
+```sh
+cd studio
+npm ci
+npm run render:components
+```
