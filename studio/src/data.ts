@@ -96,16 +96,16 @@ export const parts = [
     title: "Message Queue",
     job: [
       "PostgreSQL stores direct delivery, campaign expansion, and erasure jobs. HTTP 202 follows the commit of the request and its initial durable work.",
-      "Workers reclaim expired leases and persist each outcome before acknowledgement. Separate budgets protect urgent dispatch from campaign bursts.",
+      "The queue is a broker: producers write jobs into it, and it does not know which worker will claim them. Workers pull jobs themselves; expired leases let another worker reclaim work. Separate budgets protect urgent dispatch from campaign bursts.",
     ],
-    depends: "Workers and PostgreSQL",
+    depends: "PostgreSQL; filled by Orchestrator and Retry, not by workers",
     qa: "QA1, QA2 · ADR-001, ADR-004, ADR-007",
   },
   {
     id: "workers",
     title: "Workers",
     job: [
-      "Workers claim jobs in short transactions, recheck current app and topic consent plus installation eligibility, then call the provider and record the result.",
+      "Workers know the queue and claim jobs themselves in short transactions. The queue does not push work to them. After claiming a job they recheck current app and topic consent plus installation eligibility, call the provider, and record the result.",
       "Worker replicas can scale independently. An expiring lease recovers abandoned claims and prevents stale workers from committing outcomes for reassigned jobs.",
     ],
     depends: "Message Queue, IPushProvider, Status Store, and Retry / DLQ",
