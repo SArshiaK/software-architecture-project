@@ -10,11 +10,12 @@ A mobile SDK and a multi-app notification platform for Android and iOS. The cust
 
 ## Phase releases
 
-Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1/architecture-v2.zip) from the [deliverables folder](deliverables/).
+Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase 1 ZIP](deliverables/phase-1/architecture-v3.zip) from the [deliverables folder](deliverables/).
 
 - `phase-0` - Problem definition and requirements analysis. [Original report in Persian](docs/phase-0/requirements.pdf).
 - `phase-1` - Original architecture design and documentation.
-- `phase-1-v2` - Revised architecture aligned with Phase 0. Open [the Phase 1 report](docs/phase-1/index.html) locally to read it with its diagram.
+- `phase-1-v2` - Architecture revision aligned with Phase 0.
+- `phase-1-v3` - Detailed component diagram, embedded legend, and interface contracts. See the [Phase 1 report](docs/phase-1/index.html).
 - Create `phase-2` and later tags on each phase's delivery commit.
 
 ## Run the studio
