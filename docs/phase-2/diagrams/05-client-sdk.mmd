@@ -1,0 +1,143 @@
+classDiagram
+  direction LR
+
+  class PermissionStatus {
+    <<enumeration>>
+    GRANTED
+    DENIED
+    NOT_DETERMINED
+    PROVISIONAL
+  }
+
+  class ClientEventType {
+    <<enumeration>>
+    RECEIVED
+    OPENED
+    ACTION_CLICKED
+  }
+
+  class AppLifecycleState {
+    <<enumeration>>
+    FOREGROUND
+    BACKGROUND
+    TERMINATED
+  }
+
+  class SdkConfig {
+    <<valueObject>>
+    +String registrationKey
+    +String apiBaseUrl
+    +int maxBufferedEvents
+    +long initTimeoutMs
+  }
+
+  class DeviceSession {
+    <<valueObject>>
+    +String subjectId
+    +String clientToken
+    +UUID installationId
+    +Instant expiresAt
+  }
+
+  class NotificationPayloadView {
+    <<valueObject>>
+    +UUID messageId
+    +String title
+    +String body
+    +String imageUrl
+    +String deepLink
+    +List~ActionButton~ actions
+  }
+
+  class PlatformEvent {
+    <<valueObject>>
+    +UUID eventId
+    +UUID installationId
+    +UUID messageId
+    +ClientEventType eventType
+    +String actionId
+    +AppLifecycleState appState
+    +Instant occurredAt
+  }
+
+  class IPermissionHandler {
+    <<interface>>
+    +currentStatus() PermissionStatus
+    +requestPermission() PermissionStatus
+  }
+
+  class ITokenProvider {
+    <<interface>>
+    +fetchCurrentToken() String
+    +onTokenRefreshed(listener: TokenListener) void
+  }
+
+  class IEventReporter {
+    <<interface>>
+    +reportEvent(event: PlatformEvent) void
+    +flushPending() void
+  }
+
+  class INotificationCallback {
+    <<interface>>
+    +onNotificationReceived(view: NotificationPayloadView, state: AppLifecycleState) void
+    +onNotificationOpened(view: NotificationPayloadView, actionId: String) void
+    +onPermissionChanged(status: PermissionStatus) void
+  }
+
+  class IDeepLinkValidator {
+    <<interface>>
+    +isAllowed(deepLink: String) bool
+  }
+
+  class BaseSdkTransport {
+    <<abstract>>
+    #String baseUrl
+    #DeviceSession session
+    +registerToken(token: String, platform: PlatformType) UUID
+    +sendConsent(topic: String, optedIn: bool) void
+    +postEvent(event: PlatformEvent) void
+    #executeHttps(method: String, path: String, body: String)* HttpResult
+  }
+
+  class PushClientSdk {
+    -SdkConfig config
+    -IPermissionHandler permissionHandler
+    -ITokenProvider tokenProvider
+    -BaseSdkTransport transport
+    -IEventReporter eventReporter
+    -IDeepLinkValidator deepLinkValidator
+    -INotificationCallback callback
+    +initializeAsync(config: SdkConfig, session: DeviceSession) void
+    +requestPermissionAndRegister() PermissionStatus
+    +updateSession(session: DeviceSession) void
+    +setTopicConsent(topic: String, optedIn: bool) void
+    +handleIncomingPush(view: NotificationPayloadView, state: AppLifecycleState) void
+    +handleUserAction(view: NotificationPayloadView, actionId: String) void
+  }
+
+  class HostApp {
+    -PushClientSdk sdk
+    +onAppStart() void
+    +navigateTo(deepLink: String) void
+  }
+
+  HostApp *-- PushClientSdk : embeds
+  HostApp ..|> INotificationCallback : handles
+  HostApp ..|> IDeepLinkValidator : validates links
+
+  PushClientSdk *-- SdkConfig
+  PushClientSdk o-- DeviceSession
+  PushClientSdk --> IPermissionHandler
+  PushClientSdk --> ITokenProvider
+  PushClientSdk --> BaseSdkTransport : I2 HTTPS
+  PushClientSdk --> IEventReporter
+  PushClientSdk --> IDeepLinkValidator
+  PushClientSdk ..> INotificationCallback : notifies
+
+  IEventReporter ..> PlatformEvent : sends
+  IEventReporter --> BaseSdkTransport
+  PlatformEvent --> ClientEventType
+  PlatformEvent --> AppLifecycleState
+  IPermissionHandler ..> PermissionStatus : returns
+  INotificationCallback ..> NotificationPayloadView : delivers

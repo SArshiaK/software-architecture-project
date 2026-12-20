@@ -1,0 +1,238 @@
+classDiagram
+  direction LR
+
+  class JobLane {
+    <<enumeration>>
+    URGENT
+    BULK
+    EXPANSION
+    ERASURE
+  }
+
+  class JobStatus {
+    <<enumeration>>
+    READY
+    LEASED
+    COMPLETED
+    RETRY_SCHEDULED
+    SUPPRESSED
+    DEAD_LETTERED
+  }
+
+  class NotificationStatus {
+    <<enumeration>>
+    ACCEPTED
+    EXPANDING
+    QUEUED
+    PROVIDER_ACCEPTED
+    DELIVERED_OBSERVED
+    OPENED_OBSERVED
+    FAILED
+    SUPPRESSED
+  }
+
+  class CircuitState {
+    <<enumeration>>
+    CLOSED
+    OPEN
+    HALF_OPEN
+  }
+
+  class FailureCategory {
+    <<enumeration>>
+    TRANSIENT
+    RATE_LIMITED
+    INVALID_TOKEN
+    PERMANENT
+    AMBIGUOUS
+  }
+
+  class LeaseToken {
+    <<valueObject>>
+    +UUID tokenId
+    +String workerId
+    +Instant expiresAt
+    +isExpired(now: Instant) bool
+  }
+
+  class ExpansionCheckpoint {
+    <<valueObject>>
+    +UUID campaignId
+    +UUID lastInstallationId
+    +long revision
+    +long materializedCount
+    +Instant updatedAt
+  }
+
+  class AggregateCounts {
+    <<valueObject>>
+    +long queued
+    +long providerAccepted
+    +long observedReceived
+    +long observedOpened
+    +long failed
+    +long suppressed
+  }
+
+  class BaseJob {
+    <<abstract>>
+    #UUID jobId
+    #AppId appId
+    #JobLane lane
+    #JobStatus status
+    #int attemptCount
+    #int maxAttempts
+    #Instant availableAt
+    #Instant expiresAt
+    #LeaseToken lease
+    +claim(lease: LeaseToken) void
+    +isEligibleAt(now: Instant) bool
+    +getJobKind()* String
+  }
+
+  class DirectDispatchJob {
+    +UUID messageId
+    +UUID installationId
+    +TokenRevision tokenRevision
+    +String dedupKey
+    +String topic
+    +getJobKind() String
+  }
+
+  class CampaignExpansionJob {
+    +UUID campaignId
+    +AudienceSelector selector
+    +ExpansionCheckpoint checkpoint
+    +int batchSize
+    +getJobKind() String
+  }
+
+  class ErasureQueueJob {
+    +UUID erasureId
+    +SubjectId subjectId
+    +getJobKind() String
+  }
+
+  class DeadLetterRecord {
+    +UUID recordId
+    +UUID jobId
+    +AppId appId
+    +SubjectId subjectId
+    +String reasonCode
+    +Instant failedAt
+  }
+
+  class IJobQueueRepository {
+    <<interface>>
+    +enqueueBatch(jobs: List~BaseJob~) void
+    +claimReady(lane: JobLane, workerId: String, leaseSec: int, limit: int) List~BaseJob~
+    +completeIfLeaseMatches(jobId: UUID, lease: LeaseToken) bool
+    +rescheduleIfLeaseMatches(jobId: UUID, lease: LeaseToken, nextAt: Instant) bool
+    +saveCheckpointAndJobs(cp: ExpansionCheckpoint, jobs: List~DirectDispatchJob~) void
+    +cancelPendingForSubject(appId: AppId, subject: SubjectId) int
+  }
+
+  class IStatusRepository {
+    <<interface>>
+    +recordAcceptance(messageId: UUID, appId: AppId, totalExpected: long) void
+    +recordOutcome(messageId: UUID, installationId: UUID, status: NotificationStatus, reason: String) void
+    +recordClientEvent(event: PlatformEvent) bool
+    +getSummary(appId: AppId, messageId: UUID) AggregateCounts
+    +eraseSubjectRecords(appId: AppId, subject: SubjectId) int
+  }
+
+  class IRetryBackoffStrategy {
+    <<interface>>
+    +nextDelayMillis(attempt: int, providerHintMs: long) long
+  }
+
+  class IClock {
+    <<interface>>
+    +now() Instant
+  }
+
+  class ExponentialJitterBackoff {
+    -long baseMs
+    -long maxMs
+    -double jitterFactor
+    +nextDelayMillis(attempt: int, providerHintMs: long) long
+  }
+
+  class ProviderRetryAfterBackoff {
+    -IRetryBackoffStrategy fallback
+    +nextDelayMillis(attempt: int, providerHintMs: long) long
+  }
+
+  class CircuitBreaker {
+    -ProviderType provider
+    -CircuitState state
+    -int failureCount
+    -int failureThreshold
+    -Instant openedAt
+    -int coolDownSeconds
+    +allowRequest(now: Instant) bool
+    +recordSuccess() void
+    +recordFailure(now: Instant) void
+  }
+
+  class DeadLetterStore {
+    +append(record: DeadLetterRecord) void
+    +purgeSubject(appId: AppId, subject: SubjectId) int
+  }
+
+  class RetryCoordinator {
+    -IRetryBackoffStrategy strategy
+    -IJobQueueRepository queueRepo
+    -DeadLetterStore dlq
+    -DeviceRegistry registry
+    -IClock clock
+    +handleOutcome(job: DirectDispatchJob, outcome: DeliveryOutcome) void
+  }
+
+  class DispatchWorker {
+    -String workerId
+    -IJobQueueRepository queueRepo
+    -IStatusRepository statusRepo
+    -DeviceRegistry registry
+    -ProviderRegistry providers
+    -RetryCoordinator retry
+    -Map~ProviderType,CircuitBreaker~ breakers
+    +pollAndDispatch(lane: JobLane) int
+  }
+
+  class CampaignExpansionWorker {
+    -IJobQueueRepository queueRepo
+    -IAudienceResolver audienceResolver
+    -IStatusRepository statusRepo
+    +expandNextBatch(job: CampaignExpansionJob) bool
+  }
+
+  BaseJob <|-- DirectDispatchJob
+  BaseJob <|-- CampaignExpansionJob
+  BaseJob <|-- ErasureQueueJob
+  BaseJob --> JobLane
+  BaseJob --> JobStatus
+  BaseJob *-- "0..1" LeaseToken
+  CampaignExpansionJob *-- ExpansionCheckpoint
+
+  ExponentialJitterBackoff ..|> IRetryBackoffStrategy
+  ProviderRetryAfterBackoff ..|> IRetryBackoffStrategy
+  ProviderRetryAfterBackoff o-- IRetryBackoffStrategy : fallback
+
+  CircuitBreaker --> CircuitState
+  DeadLetterStore "1" *-- "0..*" DeadLetterRecord
+
+  RetryCoordinator --> IRetryBackoffStrategy : strategy
+  RetryCoordinator --> IJobQueueRepository : I9
+  RetryCoordinator --> DeadLetterStore : DLQ
+  RetryCoordinator --> IClock
+
+  DispatchWorker --> IJobQueueRepository : I9 SKIP LOCKED
+  DispatchWorker --> IStatusRepository : I10
+  DispatchWorker --> RetryCoordinator : I8
+  DispatchWorker "1" *-- "1..*" CircuitBreaker
+
+  CampaignExpansionWorker --> IJobQueueRepository : I9 checkpoint
+  CampaignExpansionWorker --> IStatusRepository : I10 progress
+  IStatusRepository ..> NotificationStatus
+  IStatusRepository ..> AggregateCounts

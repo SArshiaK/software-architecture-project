@@ -1,0 +1,158 @@
+classDiagram
+  direction LR
+
+  class ProviderType {
+    <<enumeration>>
+    FCM
+    APNS
+    WEB_PUSH
+    FAKE
+  }
+
+  class DeliveryOutcomeKind {
+    <<enumeration>>
+    ACCEPTED
+    RETRYABLE_ERROR
+    RATE_LIMITED
+    INVALID_TOKEN
+    PERMANENT_ERROR
+    AMBIGUOUS_TIMEOUT
+  }
+
+  class PayloadPriority {
+    <<enumeration>>
+    URGENT
+    NORMAL
+  }
+
+  class ActionButton {
+    <<valueObject>>
+    +String id
+    +String label
+    +String deepLink
+  }
+
+  class RichPayload {
+    <<valueObject>>
+    +String title
+    +String body
+    +String imageUrl
+    +String deepLink
+    +List~ActionButton~ actions
+    +Map~String,String~ customData
+    +byteSizeUtf8() int
+    +validateLimit(maxBytes: int) bool
+  }
+
+  class NotificationMessage {
+    <<valueObject>>
+    +UUID messageId
+    +AppId appId
+    +UUID installationId
+    +ProviderType provider
+    +String token
+    +TokenRevision tokenRevision
+    +RichPayload payload
+    +PayloadPriority priority
+    +int ttlSeconds
+  }
+
+  class RawProviderResponse {
+    <<valueObject>>
+    +int httpStatus
+    +String body
+    +String retryAfterHeader
+    +bool timedOut
+  }
+
+  class NormalizedError {
+    <<valueObject>>
+    +FailureCategory category
+    +String safeReasonCode
+    +long retryAfterMs
+  }
+
+  class DeliveryOutcome {
+    <<valueObject>>
+    +DeliveryOutcomeKind kind
+    +String providerMessageId
+    +NormalizedError error
+    +Instant observedAt
+    +isSuccess() bool
+    +shouldRetireToken() bool
+  }
+
+  class IPushProvider {
+    <<interface>>
+    +getProviderType() ProviderType
+    +send(message: NotificationMessage) DeliveryOutcome
+    +maxPayloadBytes() int
+  }
+
+  class IPushProviderFactory {
+    <<interface>>
+    +supports(type: ProviderType) bool
+    +create(type: ProviderType, vault: ISecretsVault) IPushProvider
+  }
+
+  class ProviderRegistry {
+    -Map~ProviderType,IPushProvider~ providers
+    +register(provider: IPushProvider) void
+    +registerFromFactory(type: ProviderType, factory: IPushProviderFactory, vault: ISecretsVault) void
+    +resolve(type: ProviderType) IPushProvider
+  }
+
+  class BasePushAdapter {
+    <<abstract>>
+    #ISecretsVault vault
+    #ProviderType providerType
+    +send(message: NotificationMessage) DeliveryOutcome
+    #validatePayload(message: NotificationMessage) void
+    #fetchCredentials(appId: AppId)* SecretValue
+    #serializeAndDispatch(message: NotificationMessage, creds: SecretValue)* RawProviderResponse
+    #normalizeResponse(raw: RawProviderResponse)* DeliveryOutcome
+  }
+
+  class FcmAdapter {
+    -OAuthTokenCache oauthCache
+    +getProviderType() ProviderType
+    +maxPayloadBytes() int
+    #fetchCredentials(appId: AppId) SecretValue
+    #serializeAndDispatch(message: NotificationMessage, creds: SecretValue) RawProviderResponse
+    #normalizeResponse(raw: RawProviderResponse) DeliveryOutcome
+  }
+
+  class ApnsAdapter {
+    -ApnsJwtSigner jwtSigner
+    +getProviderType() ProviderType
+    +maxPayloadBytes() int
+    #fetchCredentials(appId: AppId) SecretValue
+    #serializeAndDispatch(message: NotificationMessage, creds: SecretValue) RawProviderResponse
+    #normalizeResponse(raw: RawProviderResponse) DeliveryOutcome
+  }
+
+  class FakePushProvider {
+    -Queue~DeliveryOutcome~ scriptedOutcomes
+    +List~NotificationMessage~ recordedMessages
+    +getProviderType() ProviderType
+    +send(message: NotificationMessage) DeliveryOutcome
+    +maxPayloadBytes() int
+  }
+
+  RichPayload "1" *-- "0..*" ActionButton
+  NotificationMessage *-- RichPayload
+  NotificationMessage --> ProviderType
+  NotificationMessage --> PayloadPriority
+  DeliveryOutcome --> DeliveryOutcomeKind
+  DeliveryOutcome *-- "0..1" NormalizedError
+
+  BasePushAdapter ..|> IPushProvider
+  BasePushAdapter <|-- FcmAdapter
+  BasePushAdapter <|-- ApnsAdapter
+  FakePushProvider ..|> IPushProvider
+
+  BasePushAdapter ..> RawProviderResponse : normalizes
+  IPushProvider ..> NotificationMessage : accepts
+  IPushProvider ..> DeliveryOutcome : returns
+  ProviderRegistry "1" o-- "1..*" IPushProvider : manages
+  ProviderRegistry ..> IPushProviderFactory : creates via

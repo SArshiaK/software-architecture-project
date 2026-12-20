@@ -1,0 +1,62 @@
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class HostApp {
+    <<component>>
+  }
+  class ClientSdk {
+    <<package>>
+  }
+  class CustomerBackend {
+    <<external>>
+  }
+  class FCM {
+    <<external>>
+  }
+  class APNs {
+    <<external>>
+  }
+
+  namespace NotificationPlatform {
+    class ApiAuthOrchestration {
+      <<package>>
+      ApiGateway, RateLimiter, IAuthService
+      ISecretsVault, NotificationOrchestrator
+      AppProvisioningService, IIdempotencyStore
+    }
+    class DeviceRegistryPrivacy {
+      <<package>>
+      DeviceRegistry, IDeviceRepository
+      Installation, ConsentRecord, AudienceSelector
+      PrivacyWorkflow, ErasureJob
+    }
+    class QueueExpansionRetry {
+      <<package>>
+      BaseJob, IJobQueueRepository, IStatusRepository
+      DispatchWorker, CampaignExpansionWorker
+      RetryCoordinator, CircuitBreaker, DeadLetterStore
+    }
+    class ProvidersPayload {
+      <<package>>
+      IPushProvider, IPushProviderFactory
+      ProviderRegistry, BasePushAdapter
+      FcmAdapter, ApnsAdapter, FakePushProvider
+      NotificationMessage, RichPayload, DeliveryOutcome
+    }
+  }
+
+  HostApp *-- ClientSdk : embeds
+  ClientSdk ..> ApiAuthOrchestration : I2 / HTTPS
+  CustomerBackend ..> ApiAuthOrchestration : I1, I3 / HTTPS
+  ApiAuthOrchestration ..> DeviceRegistryPrivacy : I5 / registry ops
+  ApiAuthOrchestration ..> QueueExpansionRetry : I9, I10 / enqueue and status
+  QueueExpansionRetry ..> DeviceRegistryPrivacy : I5 / consent and token rev
+  QueueExpansionRetry ..> ProvidersPayload : I11 / send normalized message
+  ProvidersPayload ..> ApiAuthOrchestration : I12 / scoped credentials
+  ProvidersPayload ..> FCM : I13 / HTTP v1
+  ProvidersPayload ..> APNs : I14 / HTTP/2

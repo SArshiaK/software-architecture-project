@@ -1,0 +1,222 @@
+classDiagram
+  direction LR
+
+  class PlatformType {
+    <<enumeration>>
+    ANDROID
+    IOS
+    WEB_PUSH
+  }
+
+  class ConsentState {
+    <<enumeration>>
+    OPTED_IN
+    OPTED_OUT
+    UNKNOWN
+  }
+
+  class AudienceSelectorKind {
+    <<enumeration>>
+    SINGLE_INSTALLATION
+    EXPLICIT_LIST
+    TOPIC
+    TAG
+  }
+
+  class ErasureStatus {
+    <<enumeration>>
+    ACCEPTED
+    BLOCKING_WRITES
+    PURGING_LIVE
+    WAITING_BACKUP_EXPIRY
+    COMPLETED
+    FAILED
+  }
+
+  class TokenRevision {
+    <<valueObject>>
+    +long value
+    +next() TokenRevision
+    +matches(other: TokenRevision) bool
+  }
+
+  class EncryptedToken {
+    <<valueObject>>
+    +ByteArray ciphertext
+    +int keyVersion
+    +String algorithm
+  }
+
+  class SubjectId {
+    <<valueObject>>
+    +String opaqueValue
+  }
+
+  class AudiencePage {
+    <<valueObject>>
+    +List~UUID~ installationIds
+    +UUID cursor
+    +bool hasMore
+  }
+
+  class AudienceSelector {
+    <<abstract>>
+    #AppId appId
+    #long revision
+    +getKind()* AudienceSelectorKind
+    +validate()* bool
+  }
+
+  class SingleInstallationSelector {
+    -UUID installationId
+    +getKind() AudienceSelectorKind
+    +validate() bool
+  }
+
+  class ExplicitListSelector {
+    -UUID listRefId
+    +getKind() AudienceSelectorKind
+    +validate() bool
+  }
+
+  class TopicSelector {
+    -String topicName
+    +getKind() AudienceSelectorKind
+    +validate() bool
+  }
+
+  class TagSelector {
+    -Map~String,String~ requiredTags
+    +getKind() AudienceSelectorKind
+    +validate() bool
+  }
+
+  class Installation {
+    +UUID installationId
+    +AppId appId
+    +SubjectId subjectId
+    +PlatformType platform
+    +EncryptedToken token
+    +TokenRevision tokenRevision
+    +bool active
+    +Instant updatedAt
+    +rotateToken(newToken: EncryptedToken) TokenRevision
+    +invalidateIfRevision(rev: TokenRevision) bool
+  }
+
+  class ConsentRecord {
+    +AppId appId
+    +UUID installationId
+    +String topic
+    +ConsentState state
+    +Instant changedAt
+    +allowsDispatch() bool
+  }
+
+  class TopicSubscription {
+    +AppId appId
+    +UUID installationId
+    +String topic
+    +long revision
+    +bool subscribed
+  }
+
+  class TagAssignment {
+    +AppId appId
+    +UUID installationId
+    +String key
+    +String value
+    +long revision
+  }
+
+  class ErasureJob {
+    +UUID erasureId
+    +AppId appId
+    +SubjectId subjectId
+    +ErasureStatus status
+    +Instant requestedAt
+    +Instant deadlineAt
+    +Instant livePurgedAt
+    +markBlocked() void
+    +markLivePurged(at: Instant) void
+    +markCompleted() void
+  }
+
+  class IDeviceRepository {
+    <<interface>>
+    +upsertInstallation(inst: Installation) void
+    +findActiveById(appId: AppId, id: UUID) Installation
+    +getConsent(appId: AppId, id: UUID, topic: String) ConsentState
+    +updateConsent(record: ConsentRecord) void
+    +invalidateTokenRevision(id: UUID, rev: TokenRevision) bool
+    +queryAudienceRange(selector: AudienceSelector, afterId: UUID, limit: int) AudiencePage
+    +blockAndPurgeSubject(appId: AppId, subject: SubjectId) int
+  }
+
+  class IAudienceResolver {
+    <<interface>>
+    +resolvePage(selector: AudienceSelector, afterId: UUID, limit: int) AudiencePage
+    +currentRevision(appId: AppId) long
+  }
+
+  class IPrivacyErasureCoordinator {
+    <<interface>>
+    +initiateErasure(appId: AppId, subject: SubjectId) ErasureJob
+    +processErasureStep(job: ErasureJob) ErasureStatus
+  }
+
+  class TokenEncryptor {
+    -ISecretsVault vault
+    +encrypt(appId: AppId, rawToken: String) EncryptedToken
+    +decrypt(appId: AppId, enc: EncryptedToken) String
+  }
+
+  class DeviceRegistry {
+    -IDeviceRepository repo
+    -TokenEncryptor cipher
+    +registerOrRefresh(ctx: AuthContext, req: RegistrationRequest) UUID
+    +setConsent(ctx: AuthContext, id: UUID, topic: String, state: ConsentState) void
+    +canDispatchNow(appId: AppId, id: UUID, topic: String) bool
+    +invalidateToken(id: UUID, rejectedRev: TokenRevision) bool
+    +resolvePage(selector: AudienceSelector, afterId: UUID, limit: int) AudiencePage
+    +currentRevision(appId: AppId) long
+  }
+
+  class PrivacyWorkflow {
+    -IDeviceRepository deviceRepo
+    -IJobQueueRepository queueRepo
+    -IStatusRepository statusRepo
+    -DeadLetterStore dlq
+    +initiateErasure(appId: AppId, subject: SubjectId) ErasureJob
+    +processErasureStep(job: ErasureJob) ErasureStatus
+    +verifyBackupExpiry(job: ErasureJob, oldestRecoveryPoint: Instant) bool
+  }
+
+  AudienceSelector <|-- SingleInstallationSelector
+  AudienceSelector <|-- ExplicitListSelector
+  AudienceSelector <|-- TopicSelector
+  AudienceSelector <|-- TagSelector
+  AudienceSelector --> AudienceSelectorKind
+
+  Installation *-- EncryptedToken
+  Installation *-- TokenRevision
+  Installation --> PlatformType
+  Installation --> SubjectId
+  Installation "1" *-- "0..*" ConsentRecord
+  Installation "1" *-- "0..*" TopicSubscription
+  Installation "1" *-- "0..*" TagAssignment
+  ConsentRecord --> ConsentState
+  ErasureJob --> ErasureStatus
+  ErasureJob --> SubjectId
+
+  DeviceRegistry ..|> IAudienceResolver
+  DeviceRegistry --> IDeviceRepository : I7
+  DeviceRegistry --> TokenEncryptor
+  TokenEncryptor ..> EncryptedToken : produces
+
+  IDeviceRepository ..> Installation : persists
+  IDeviceRepository ..> AudiencePage : returns
+
+  PrivacyWorkflow ..|> IPrivacyErasureCoordinator
+  PrivacyWorkflow --> IDeviceRepository : I5
+  PrivacyWorkflow ..> ErasureJob : drives
