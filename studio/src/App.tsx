@@ -12,34 +12,46 @@ import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
   IconCode,
   IconGitCompare,
+  IconHierarchy2,
   IconListDetails,
+  IconPuzzle,
   IconRoute,
   IconTopologyStar3,
 } from "@tabler/icons-react";
 import { type Room } from "./data";
+import { type ClassDiagramId } from "./diagram/classDiagramSources";
 import { CanvasScene } from "./scenes/CanvasScene";
+import { ClassDiagramsScene } from "./scenes/ClassDiagramsScene";
 import { CompareScene } from "./scenes/CompareScene";
 import { DecisionsScene } from "./scenes/DecisionsScene";
 import { MermaidScene } from "./scenes/MermaidScene";
 import { PartsScene } from "./scenes/PartsScene";
+import { PatternsScene } from "./scenes/PatternsScene";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
-const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }[] = [
-  { id: "canvas", label: "Component diagram", detail: "Detailed view and overview", icon: IconRoute },
-  { id: "mermaid", label: "Mermaid", detail: "Text-based overview", icon: IconCode },
-  { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare },
-  { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3 },
-  { id: "decisions", label: "Decisions", detail: "Architecture decision records", icon: IconListDetails },
+type RoomEntry = { id: Room; label: string; detail: string; icon: typeof IconRoute; phase: 1 | 2 };
+
+const rooms: RoomEntry[] = [
+  { id: "canvas", label: "Component diagram", detail: "Detailed view and overview", icon: IconRoute, phase: 1 },
+  { id: "mermaid", label: "Mermaid", detail: "Text-based overview", icon: IconCode, phase: 1 },
+  { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare, phase: 1 },
+  { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3, phase: 1 },
+  { id: "decisions", label: "Decisions", detail: "Architecture decision records", icon: IconListDetails, phase: 1 },
+  { id: "classes", label: "Class diagrams", detail: "UML views and Mermaid", icon: IconHierarchy2, phase: 2 },
+  { id: "patterns", label: "Patterns & OOD", detail: "Design patterns and traceability", icon: IconPuzzle, phase: 2 },
 ];
 
 export default function App() {
   const [opened, { toggle, close }] = useDisclosure(true);
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const [room, setRoom] = useState<Room>("canvas");
+  const [room, setRoom] = useState<Room>("classes");
   const [stageId, setStageId] = useState("");
   const [partId, setPartId] = useState("host");
   const [decisionIndex, setDecisionIndex] = useState(0);
+  const [classDiagramId, setClassDiagramId] = useState<ClassDiagramId>("overview");
   const current = rooms.find((item) => item.id === room) ?? rooms[0];
+  const phase1Rooms = rooms.filter((item) => item.phase === 1);
+  const phase2Rooms = rooms.filter((item) => item.phase === 2);
 
   return (
     <AppShell
@@ -66,7 +78,7 @@ export default function App() {
             </Tooltip>
             <div>
               <Text size="sm" c="dimmed">
-                Software Architecture
+                Software Architecture · Phase {current.phase}
               </Text>
               <Text fw={650}>{current.label}</Text>
             </div>
@@ -83,7 +95,30 @@ export default function App() {
         </AppShell.Section>
         <AppShell.Section grow>
           <Stack gap={4}>
-            {rooms.map((item) => (
+            <Text size="xs" fw={600} c="dimmed" px="sm" mt={2}>
+              Phase 2 · Class Design
+            </Text>
+            {phase2Rooms.map((item) => (
+              <NavLink
+                key={item.id}
+                component="button"
+                label={item.label}
+                description={item.detail}
+                leftSection={<item.icon size={18} />}
+                active={room === item.id}
+                color="teal"
+                onClick={() => {
+                  setRoom(item.id);
+                  if (isMobile) {
+                    close();
+                  }
+                }}
+              />
+            ))}
+            <Text size="xs" fw={600} c="dimmed" px="sm" mt="md">
+              Phase 1 · Architecture
+            </Text>
+            {phase1Rooms.map((item) => (
               <NavLink
                 key={item.id}
                 component="button"
@@ -116,6 +151,10 @@ export default function App() {
         {room === "decisions" ? (
           <DecisionsScene index={decisionIndex} onIndex={setDecisionIndex} />
         ) : null}
+        {room === "classes" ? (
+          <ClassDiagramsScene activeId={classDiagramId} onSelect={setClassDiagramId} />
+        ) : null}
+        {room === "patterns" ? <PatternsScene /> : null}
       </AppShell.Main>
     </AppShell>
   );
