@@ -1,6 +1,6 @@
 # Architecture Studio
 
-The default component view shows the detailed SVG with its embedded legend. The interactive canvas and Mermaid views summarize the main components and relationships. The studio also presents the architecture options, component responsibilities, and decision records. The [Phase 1 report](../docs/phase-1/index.html) contains the detailed design and the delivery diagram.
+The studio presents both Phase 2 (class diagrams in fixed SVG and live Mermaid modes, design patterns, OOD decisions, and traceability) and Phase 1 (component diagrams, architecture options, responsibilities, and decision records). The [Phase 1 report](../docs/phase-1/index.html) and [Phase 2 report](../docs/phase-2/index.html) contain the printable reports and delivery diagrams.
 
 ## Run and verify
 
