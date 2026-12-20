@@ -1,0 +1,607 @@
+<!doctype html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فاز ۲ | طراحی کلاس دیاگرام SDK اعلان پوش</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+      font-size: 16px;
+      line-height: 1.85;
+      letter-spacing: 0;
+      color: #202124;
+      background: #fff;
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+      padding: 2.2rem clamp(1rem, 4vw, 2.8rem) 4rem;
+    }
+    h1, h2, h3, h4 {
+      line-height: 1.45;
+      font-weight: 700;
+      color: #18181b;
+    }
+    h1 { margin: 0.3rem 0 0.8rem; font-size: clamp(1.8rem, 4.2vw, 2.55rem); }
+    h2 { margin: 2.6rem 0 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid #d4d4d8; font-size: 1.45rem; }
+    h3 { margin: 1.8rem 0 0.5rem; font-size: 1.15rem; }
+    p { margin: 0.7rem 0; text-align: start; orphans: 2; widows: 2; }
+    ul, ol { padding-inline-start: 1.6rem; margin: 0.6rem 0 1rem; }
+    li { margin: 0.35rem 0; }
+    a { color: #154779; text-underline-offset: 0.18em; }
+    code {
+      font-family: Consolas, "Liberation Mono", monospace;
+      font-size: 0.85em;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: #f4f4f5;
+      padding: 0.06rem 0.28rem;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    td.code-cell {
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, "Liberation Mono", monospace;
+      font-size: 0.8em;
+      line-height: 1.55;
+      white-space: normal;
+      word-break: normal;
+    }
+    td.code-cell code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      white-space: nowrap;
+    }
+    .ltr-ref {
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+    .diagram-section {
+      margin-top: 1.2rem;
+    }
+    .diagram-section h3 {
+      margin-top: 0.4rem;
+    }
+    bdi { unicode-bidi: isolate; }
+    .meta {
+      margin: 0.2rem 0 1rem;
+      color: #52525b;
+      font-size: 0.95rem;
+    }
+    .phase {
+      margin: 0;
+      font-weight: 700;
+      color: #3f3f46;
+      font-size: 0.95rem;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.1rem;
+      margin-block: 1.5rem;
+      border-block: 1px solid #c9c9c9;
+      padding: 0.75rem 0;
+      font-size: 0.94rem;
+    }
+    .table-wrap { overflow-x: auto; margin-block: 0.6rem 1.4rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 34rem;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    th, td {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #c9c9c9;
+      text-align: start;
+      vertical-align: top;
+    }
+    thead { background: #f0f0f0; }
+    .table-caption {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: #27272a;
+      margin: 1.4rem 0 0.35rem;
+    }
+    figure {
+      margin: 1.4rem 0 1.8rem;
+      padding: 0.9rem;
+      border: 1px solid #d4d4d8;
+      background: #fff;
+    }
+    .diagram-box {
+      overflow-x: auto;
+      direction: ltr;
+      text-align: center;
+    }
+    .diagram-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: auto;
+    }
+    figcaption {
+      margin-top: 0.7rem;
+      font-size: 0.92rem;
+      color: #3f3f46;
+      text-align: start;
+    }
+    .diagram-links {
+      margin-top: 0.35rem;
+      font-size: 0.86rem;
+      color: #52525b;
+    }
+    article.decision {
+      border-top: 1px solid #d5d5d5;
+      margin-top: 1.2rem;
+      padding-top: 0.7rem;
+    }
+    .note-box {
+      border-inline-start: 3px solid #3f3f46;
+      background: #f8fafc;
+      padding: 0.7rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin: 1.1rem 0 1.5rem;
+    }
+    .stat {
+      border: 1px solid #d4d4d8;
+      padding: 0.75rem 0.9rem;
+      background: #fafafa;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: #18181b;
+      line-height: 1.3;
+    }
+    .stat span { font-size: 0.86rem; color: #52525b; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid #c9c9c9;
+      font-size: 0.88rem;
+      color: #52525b;
+    }
+    @page { size: A4; margin: 13mm; }
+    @media print {
+      body { font-size: 9.2pt; line-height: 1.62; }
+      main { max-width: none; padding: 0; }
+      h1 { font-size: 20pt; margin: 0.2rem 0 0.5rem; }
+      h2 { margin: 1.1rem 0 0.45rem; font-size: 13pt; }
+      h3 { margin: 0.7rem 0 0.25rem; font-size: 10.5pt; }
+      p { margin: 0.35rem 0; }
+      nav, .diagram-links { display: none; }
+      h1, h2, h3, h4, .table-caption { break-after: avoid; }
+      figure, article.decision, tr, .note-box, .stat, .diagram-section { break-inside: avoid; }
+      .page-break { break-before: page; }
+      .diagram-section { break-before: page; margin-top: 0; }
+      figure { border: 1px solid #a1a1aa; padding: 0.4rem; margin: 0.6rem 0; }
+      .table-wrap { overflow: visible; }
+      .diagram-box img { max-height: 196mm; width: auto; max-width: 100%; }
+      #d1 .diagram-box img { max-height: 162mm; }
+      .overview-fig .diagram-box img { max-height: 145mm; }
+      table { min-width: 0; font-size: 7.3pt; line-height: 1.38; table-layout: fixed; }
+      th, td { padding: 0.28rem 0.3rem; overflow-wrap: break-word; }
+      td.code-cell { font-size: 5.9pt; line-height: 1.32; }
+      td.code-cell code { white-space: normal; word-break: normal; overflow-wrap: break-word; }
+      table.inventory-table { font-size: 6.4pt; }
+      table.inventory-table th:nth-child(1) { width: 15%; }
+      table.inventory-table th:nth-child(2) { width: 19%; }
+      table.inventory-table th:nth-child(3) { width: 12%; }
+      table.inventory-table th:nth-child(4) { width: 20%; }
+      table.inventory-table th:nth-child(5) { width: 18%; }
+      table.inventory-table th:nth-child(6) { width: 16%; }
+      table.inventory-table td.code-cell { font-size: 5.7pt; }
+      table.trace-table th:nth-child(1) { width: 14%; }
+      table.trace-table th:nth-child(2) { width: 11%; }
+      table.trace-table th:nth-child(3) { width: 13%; }
+      table.trace-table th:nth-child(4) { width: 51%; }
+      table.trace-table th:nth-child(5) { width: 11%; }
+      article.decision { margin-top: 0.6rem; padding-top: 0.35rem; }
+      .summary-grid { gap: 0.45rem; margin: 0.7rem 0; }
+      .stat { padding: 0.45rem 0.6rem; }
+      footer { margin-top: 1rem; padding-top: 0.5rem; font-size: 7.8pt; }
+      a { color: #202124; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="phase">فاز دوم | پروژهٔ درس معماری نرم‌افزار، دانشگاه علم و صنعت ایران</p>
+      <h1>طراحی کلاس دیاگرام <bdi>SDK</bdi> اعلان پوش</h1>
+      <p class="meta">اعضای تیم: عرفان آجورلو، متین قنبری، امیرمحمد کهفی &middot; تاریخ: آذر ۱۴۰۵ &middot; مبنا: فاز&nbsp;صفر و معماری مصوب فاز&nbsp;یک</p>
+      <p>این سند ساختار داخلی پلتفرم اعلان پوش را در قالب نمودارهای کلاس استاندارد <bdi>UML 2.5.1</bdi> و بر پایهٔ معماری مونولیت ماژولار مصوب فاز یک تعریف می‌کند. دامنهٔ طراحی شامل قابلیت‌های <bdi>Must</bdi> و <bdi>Should</bdi> (آیتم‌های <code>B01</code> تا <code>B15</code>) در گزارش فاز صفر و همهٔ ۱۴ قرارداد واسط (<code>I1</code> تا <code>I14</code>) و ۹ تصمیم معماری (<code>ADR-001</code> تا <code>ADR-009</code>) فاز یک است. در این مرحله هیچ کد اجرایی تحویل داده نمی‌شود و هدف اصلی شفاف‌سازی مسئولیت کلاس‌ها، رابط‌ها، الگوهای طراحی و تصمیم‌های شی‌گرای پروژه است.</p>
+      <nav aria-label="فهرست بخش‌ها">
+        <a href="#scope">دامنه و ساختار کلی</a>
+        <a href="#diagrams">نمودارهای کلاس</a>
+        <a href="#inventory">فهرست اجزای شی‌گرا</a>
+        <a href="#patterns">الگوهای طراحی</a>
+        <a href="#decisions">تصمیم‌های مهم طراحی</a>
+        <a href="#traceability">ماتریس ردگیری</a>
+        <a href="#references">منابع</a>
+      </nav>
+    </header>
+
+    <section id="scope">
+      <h2>دامنه و سازمان‌دهی مدل</h2>
+      <p>برای جلوگیری از فشرده‌سازی بیش از حد کلاس‌ها در یک صفحهٔ ناخوانا، مدل شی‌گرا به یک نمای کلی بسته‌ها و پنج نمودار کلاس ماژولار تقسیم شده است. این تفکیک مستقیماً با مرزهای منطقی فاز یک هم‌راستاست: نقش <bdi>API</bdi> و ماژول‌های مشترک، مخزن دستگاه و حریم خصوصی، صف پایدار <bdi>PostgreSQL</bdi> و <bdi>Worker</bdi>ها، لایهٔ آداپتور ارائه‌دهندگان و قرارداد مشترک <bdi>Client SDK</bdi> برای <bdi>Kotlin</bdi> و <bdi>Swift</bdi>.</p>
+
+      <div class="summary-grid" aria-label="خلاصه عددی طراحی">
+        <div class="stat"><strong>۶</strong><span>نمودار <bdi>UML</bdi> مستقل (<bdi>SVG</bdi> و <bdi>Mermaid</bdi>)</span></div>
+        <div class="stat"><strong>۱۱۱</strong><span>عنصر مدل‌شده در مجموع شش نما</span></div>
+        <div class="stat"><strong>۱۷</strong><span>واسط (<code>&lt;&lt;interface&gt;&gt;</code>) در کل سیستم</span></div>
+        <div class="stat"><strong>۵</strong><span>کلاس انتزاعی با منطق مشترک واقعی</span></div>
+        <div class="stat"><strong>۱۸</strong><span>نوع شمارشی (<code>&lt;&lt;enumeration&gt;&gt;</code>)</span></div>
+        <div class="stat"><strong>۸</strong><span>الگوی طراحی مستند و متصل به <bdi>ADR</bdi></span></div>
+      </div>
+
+      <p>قابلیت‌های اولویت <bdi>Could</bdi> (زمان‌بندی ارسال، قالب و بومی‌سازی، داشبورد کامل وب و ساعت سکوت در <code>B16</code> تا <code>B19</code>) و <bdi>Won't</bdi> (کانال‌های جایگزین پیامک و ایمیل، آزمون <bdi>A/B</bdi> و بهینه‌سازی زمان ارسال در <code>B20</code>) عمداً از نمودارها کنار گذاشته شده‌اند تا مدل کلاس با دامنهٔ متعهدشده در فاز یک تناقض نداشته باشد.</p>
+
+      <div class="note-box">
+        قرارداد خواندن این سند: نام بسته‌ها، کلاس‌ها، متدها و نوع‌های شمارشی در همهٔ نمودارهای <bdi>SVG</bdi>، فایل‌های منبع <bdi>Mermaid</bdi> (<code>.mmd</code>) و جداول این گزارش یکسان نگه داشته شده است. در بخش‌های <bdi>Client SDK</bdi> نیز به‌جای تکرار کلاس‌های دو پلتفرم، یک قرارداد مشترک ارائه شده تا <bdi>Kotlin</bdi> و <bdi>Swift</bdi> رفتار همسانی داشته باشند (مطابق <code>ADR-006</code> و ریسک <code>R4</code>).
+      </div>
+
+      <figure class="overview-fig">
+        <div class="diagram-box">
+          <img src="diagrams/00-package-overview.svg" alt="نمای کلی بسته‌ها و وابستگی‌های میان نقش‌های پلتفرم اعلان پوش">
+        </div>
+        <figcaption>شکل ۱: نمای کلی بسته‌های نرم‌افزار و جهت وابستگی قراردادهای <code>I1</code> تا <code>I14</code> در مونولیت ماژولار پلتفرم اعلان پوش.</figcaption>
+        <p class="diagram-links"><a href="diagrams/00-package-overview.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/00-package-overview.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+      </figure>
+    </section>
+
+    <section id="diagrams">
+      <div class="diagram-section" id="d1">
+        <h2>نمودارهای کلاس ماژولار</h2>
+        <p>هر نمودار کلاس به‌صورت مستقل دارای راهنمای نشانه‌گذاری <bdi>UML 2.5.1</bdi> است تا در بررسی چاپی یا ارائهٔ دفاع بدون رجوع به سایر صفحات خوانا بماند. در همهٔ نمودارها، کلاس‌های انتزاعی با نام و متدهای ایتالیک، واسط‌ها با پس‌زمینهٔ سبز بسیار کم‌رنگ، اشیای مقداری با پس‌زمینهٔ خاکستری و نوع‌های شمارشی با پس‌زمینهٔ زرد ملایم مشخص شده‌اند.</p>
+        <h3>بستهٔ <bdi>API</bdi>، احراز هویت، گاوصندوق و هماهنگ‌سازی</h3>
+        <p>این بخش مرز عمومی <bdi>HTTPS</bdi> و قراردادهای <code>I1</code> تا <code>I4</code>، <code>I6</code> و <code>I12</code> را پیاده‌سازی می‌کند. <code>ApiGateway</code> پس از کنترل نرخ درخواست در <code>RateLimiter</code>، اعتبارسنجی کلید محدودشده به اپ یا توکن کوتاه‌عمر کلاینت را به <code>IAuthService</code> می‌سپارد و خروجی آن را در قالب <code>AuthContext</code> به <code>NotificationOrchestrator</code> می‌دهد. ثبت پذیرش اعلان و ایجاد کار صف در یک تراکنش واحد از طریق <code>UnitOfWork</code> انجام می‌شود تا هدف پاسخ زیر ۲۰۰ میلی‌ثانیه (<bdi>p95</bdi>) در <code>QA1</code> و اتمی‌بودن <code>ADR-007</code> برقرار بماند.</p>
+        <figure>
+          <div class="diagram-box">
+            <img src="diagrams/01-api-auth-orchestration.svg" alt="نمودار کلاس بسته API، احراز هویت، Secrets Vault و Orchestrator">
+          </div>
+          <figcaption>شکل ۲: نمودار کلاس بستهٔ <code>ApiAuthOrchestration</code> شامل ساختار اعتبارنامه‌ها، محدودسازی نرخ، <code>IdempotencyStore</code> و هماهنگ‌سازی پذیرش درخواست.</figcaption>
+          <p class="diagram-links"><a href="diagrams/01-api-auth-orchestration.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/01-api-auth-orchestration.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+        </figure>
+      </div>
+
+      <div class="diagram-section" id="d2">
+        <h3>بستهٔ رجیستری دستگاه، انتخاب مخاطب و حریم خصوصی</h3>
+        <p>این بسته مالک داده‌های نصب، توکن‌های رمزنگاری‌شده، وضعیت رضایت و اشتراک موضوعی است (قراردادهای <code>I5</code> و <code>I7</code>). از آنجا که هر درخواست ارسال می‌تواند یک دستگاه، یک فهرست صریح بارگذاری‌شده، یک موضوع یا مجموعه‌ای از تگ‌ها را هدف بگیرد، کلاس انتزاعی <code>AudienceSelector</code> خانوادهٔ انتخابگرها را زیر یک قرارداد واحد جمع می‌کند. در بخش حریم خصوصی، <code>PrivacyWorkflow</code> عملیات حذف ۲۴ ساعتهٔ داده‌های کاربر (<code>F8</code> و <code>ADR-009</code>) را در کنار <code>ErasureJob</code> و هماهنگی با صف و <code>DeadLetterStore</code> مدیریت می‌کند.</p>
+        <figure>
+          <div class="diagram-box">
+            <img src="diagrams/02-device-registry-privacy.svg" alt="نمودار کلاس رجیستری دستگاه، انتخاب مخاطب و جریان حذف حریم خصوصی">
+          </div>
+          <figcaption>شکل ۳: نمودار کلاس بستهٔ <code>DeviceRegistryPrivacy</code> شامل چرخهٔ عمر <code>Installation</code>، کنترل نسخهٔ توکن با <code>TokenRevision</code> و جریان حذف داده.</figcaption>
+          <p class="diagram-links"><a href="diagrams/02-device-registry-privacy.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/02-device-registry-privacy.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+        </figure>
+      </div>
+
+      <div class="diagram-section" id="d3">
+        <h3>بستهٔ صف پایدار، گسترش کمپین و بازیابی خطا</h3>
+        <p>کارهای پس‌زمینه شامل ارسال مستقیم، گسترش دسته‌ای کمپین و حذف داده از کلاس انتزاعی <code>BaseJob</code> ارث می‌برند تا مکانیزم اجارهٔ زمان‌دار (<code>LeaseToken</code>)، سقف تلاش و اولویت صف (<code>JobLane</code>) بین همهٔ آن‌ها مشترک بماند. <code>DispatchWorker</code> کارها را با الگوی <code>FOR UPDATE SKIP LOCKED</code> از <code>IJobQueueRepository</code> می‌گیرد و در مواجهه با قطعی ارائه‌دهنده به <code>CircuitBreaker</code> و <code>RetryCoordinator</code> تکیه می‌کند تا هدف بازیابی ۹۹٫۹ درصدی <code>QA2</code> و نرخ تکرار زیر ۰٫۱ درصد دنبال شود.</p>
+        <figure>
+          <div class="diagram-box">
+            <img src="diagrams/03-queue-expansion-retry.svg" alt="نمودار کلاس صف پیام، گسترش کمپین، تلاش مجدد و Dead Letter Queue">
+          </div>
+          <figcaption>شکل ۴: نمودار کلاس بستهٔ <code>QueueExpansionRetry</code> شامل سلسله‌مراتب <code>BaseJob</code>، استراتژی‌های <code>backoff</code>، مدارقطع‌کن و صف خطای نهایی.</figcaption>
+          <p class="diagram-links"><a href="diagrams/03-queue-expansion-retry.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/03-queue-expansion-retry.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+        </figure>
+      </div>
+
+      <div class="diagram-section" id="d4">
+        <h3>بستهٔ ارائه‌دهندگان پوش و ساختار اعلان غنی</h3>
+        <p>این لایه قراردادهای <code>I11</code>، <code>I13</code> و <code>I14</code> را پوشش می‌دهد. <code>IPushProvider</code> مرز پایدار میان هستهٔ <bdi>Worker</bdi> و ارائه‌دهندگان خارجی را می‌سازد و <code>BasePushAdapter</code> جریان ثابت اعتبارسنجی سقف ۴ کیلوبایت (<code>C1</code>)، دریافت کلید از گاوصندوق، ارسال و نرمال‌سازی پاسخ را در قالب یک متد پایه پیاده می‌کند. <code>FakePushProvider</code> بدون وابستگی به <code>ISecretsVault</code> مستقیماً <code>IPushProvider</code> را پیاده‌سازی می‌کند تا در آزمون‌های بار ۵ میلیون هدفی <code>QA1</code> و تست توسعه‌پذیری <code>AC9</code> جایگزین ارائه‌دهندهٔ واقعی شود.</p>
+        <figure>
+          <div class="diagram-box">
+            <img src="diagrams/04-providers-payload.svg" alt="نمودار کلاس آداپتورهای FCM و APNs، رابط IPushProvider و ساختار payload غنی">
+          </div>
+          <figcaption>شکل ۵: نمودار کلاس بستهٔ <code>ProvidersPayload</code> شامل <code>ProviderRegistry</code>، <code>BasePushAdapter</code>، آداپتورهای <bdi>FCM</bdi> و <bdi>APNs</bdi> و مدل <code>DeliveryOutcome</code>.</figcaption>
+          <p class="diagram-links"><a href="diagrams/04-providers-payload.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/04-providers-payload.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+        </figure>
+      </div>
+
+      <div class="diagram-section" id="d5">
+        <h3>قرارداد مشترک <bdi>Client SDK</bdi> (<bdi>Kotlin</bdi> و <bdi>Swift</bdi>)</h3>
+        <p>اپ میزبان (<code>HostApp</code>) تنها یک نمونه از <code>PushClientSdk</code> را در خود جای می‌دهد (ترکیب یا <bdi>Composition</bdi>) و با پیاده‌سازی <code>INotificationCallback</code> و <code>IDeepLinkValidator</code>، منطق ناوبری و اعتبارسنجی لینک عمیق را در اختیار خود نگه می‌دارد. این طراحی <bdi>SDK</bdi> را سبک نگه می‌دارد تا بودجهٔ حداکثر ۵۰۰ کیلوبایت افزایش حجم و ۱۰۰ میلی‌ثانیه تأخیر راه‌اندازی سرد در <code>QA4</code> رعایت شود و همهٔ منطق مسیریابی و تلاش مجدد در سرور باقی بماند.</p>
+        <figure>
+          <div class="diagram-box">
+            <img src="diagrams/05-client-sdk.svg" alt="نمودار کلاس قرارداد مشترک Client SDK برای اندروید و iOS">
+          </div>
+          <figcaption>شکل ۶: نمودار کلاس بستهٔ <code>ClientSdk</code> شامل نمای سادهٔ <code>PushClientSdk</code>، لایهٔ انتزاعی انتقال <code>HTTPS</code> و گزارش رویدادهای کلاینت.</figcaption>
+          <p class="diagram-links"><a href="diagrams/05-client-sdk.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/05-client-sdk.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="inventory" class="page-break">
+      <h2>فهرست کلاس‌ها، واسط‌ها، کلاس‌های انتزاعی و <bdi>Enum</bdi>&zwnj;ها</h2>
+      <p>جدول ۱ موجودیت‌های کلیدی مدل را بر اساس نقش شی‌گرا و بسته دسته‌بندی می‌کند تا ارزیابی کامل‌بودن موارد تحویلی دوم ممکن باشد. اشیای مقداری (<code>&lt;&lt;valueObject&gt;&gt;</code>) هویت مستقل ندارند و برای جلوگیری از اتکای بی‌رویه به رشته‌ها و اعداد خام تعریف شده‌اند.</p>
+
+      <p class="table-caption">جدول ۱: طبقه‌بندی کامل اجزای طراحی در شش بستهٔ سیستم</p>
+      <div class="table-wrap">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>بسته</th>
+              <th>واسط‌ها</th>
+              <th>انتزاعی</th>
+              <th>کلاس‌ها و سرویس‌ها</th>
+              <th>اشیای مقداری</th>
+              <th>انواع شمارشی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code-cell"><code>ApiAuthOrchestration</code></td>
+              <td class="code-cell"><code>IAuthService</code><br><code>ISecretsVault</code><br><code>IIdempotencyStore</code></td>
+              <td class="code-cell"><code>BaseCredential</code></td>
+              <td class="code-cell"><code>ApiGateway</code><br><code>RateLimiter</code><br><code>NotificationOrchestrator</code><br><code>AppProvisioningService</code><br><code>ApiKeyCredential</code><br><code>ClientTokenCredential</code><br><code>IdempotencyRecord</code><br><code>UnitOfWork</code></td>
+              <td class="code-cell"><code>AppId</code><br><code>IdempotencyKey</code><br><code>AuthContext</code><br><code>SendNotificationRequest</code><br><code>AcceptedNotificationDto</code><br><code>NotificationStatusDto</code><br><code>AppProvisionRequest</code><br><code>SecretValue</code></td>
+              <td class="code-cell"><code>AuthScope</code><br><code>CredentialStatus</code><br><code>RolePrincipal</code></td>
+            </tr>
+            <tr>
+              <td class="code-cell"><code>DeviceRegistryPrivacy</code></td>
+              <td class="code-cell"><code>IDeviceRepository</code><br><code>IAudienceResolver</code><br><code>IPrivacyErasureCoordinator</code></td>
+              <td class="code-cell"><code>AudienceSelector</code></td>
+              <td class="code-cell"><code>DeviceRegistry</code><br><code>TokenEncryptor</code><br><code>PrivacyWorkflow</code><br><code>Installation</code><br><code>ConsentRecord</code><br><code>TopicSubscription</code><br><code>TagAssignment</code><br><code>ErasureJob</code><br><code>SingleInstallationSelector</code><br><code>ExplicitListSelector</code><br><code>TopicSelector</code><br><code>TagSelector</code></td>
+              <td class="code-cell"><code>TokenRevision</code><br><code>EncryptedToken</code><br><code>SubjectId</code><br><code>AudiencePage</code></td>
+              <td class="code-cell"><code>PlatformType</code><br><code>ConsentState</code><br><code>AudienceSelectorKind</code><br><code>ErasureStatus</code></td>
+            </tr>
+            <tr>
+              <td class="code-cell"><code>QueueExpansionRetry</code></td>
+              <td class="code-cell"><code>IJobQueueRepository</code><br><code>IStatusRepository</code><br><code>IRetryBackoffStrategy</code><br><code>IClock</code></td>
+              <td class="code-cell"><code>BaseJob</code></td>
+              <td class="code-cell"><code>DispatchWorker</code><br><code>CampaignExpansionWorker</code><br><code>RetryCoordinator</code><br><code>CircuitBreaker</code><br><code>DeadLetterStore</code><br><code>DeadLetterRecord</code><br><code>DirectDispatchJob</code><br><code>CampaignExpansionJob</code><br><code>ErasureQueueJob</code><br><code>ExponentialJitterBackoff</code><br><code>ProviderRetryAfterBackoff</code></td>
+              <td class="code-cell"><code>LeaseToken</code><br><code>ExpansionCheckpoint</code><br><code>AggregateCounts</code></td>
+              <td class="code-cell"><code>JobLane</code><br><code>JobStatus</code><br><code>NotificationStatus</code><br><code>CircuitState</code><br><code>FailureCategory</code></td>
+            </tr>
+            <tr>
+              <td class="code-cell"><code>ProvidersPayload</code></td>
+              <td class="code-cell"><code>IPushProvider</code><br><code>IPushProviderFactory</code></td>
+              <td class="code-cell"><code>BasePushAdapter</code></td>
+              <td class="code-cell"><code>ProviderRegistry</code><br><code>FcmAdapter</code><br><code>ApnsAdapter</code><br><code>FakePushProvider</code></td>
+              <td class="code-cell"><code>ActionButton</code><br><code>RichPayload</code><br><code>NotificationMessage</code><br><code>RawProviderResponse</code><br><code>NormalizedError</code><br><code>DeliveryOutcome</code></td>
+              <td class="code-cell"><code>ProviderType</code><br><code>DeliveryOutcomeKind</code><br><code>PayloadPriority</code></td>
+            </tr>
+            <tr>
+              <td class="code-cell"><code>ClientSdk</code></td>
+              <td class="code-cell"><code>IPermissionHandler</code><br><code>ITokenProvider</code><br><code>IEventReporter</code><br><code>INotificationCallback</code><br><code>IDeepLinkValidator</code></td>
+              <td class="code-cell"><code>BaseSdkTransport</code></td>
+              <td class="code-cell"><code>HostApp</code><br><code>PushClientSdk</code></td>
+              <td class="code-cell"><code>SdkConfig</code><br><code>DeviceSession</code><br><code>NotificationPayloadView</code><br><code>PlatformEvent</code></td>
+              <td class="code-cell"><code>PermissionStatus</code><br><code>ClientEventType</code><br><code>AppLifecycleState</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>پنج کلاس انتزاعی مدل تنها جایی معرفی شده‌اند که میان زیرکلاس‌ها حالت رفتاری مشترک یا قالب ثابت وجود دارد. برای نمونه، <code>BaseCredential</code> بررسی اعتبار زمانی و سطح دسترسی (<code>isValidAt</code> و <code>hasScope</code>) را متمرکز می‌کند و <code>BaseJob</code> منطق اجاره و آماده‌بودن کار را از نوع واقعی کار جدا می‌سازد. افزون بر این، ۲۵ شیء مقداری (<code>&lt;&lt;valueObject&gt;&gt;</code>) برای نگهداری محدودهٔ اپ، نسخهٔ توکن، اجارهٔ کار و خطای نرمال‌شده تعریف شده‌اند.</p>
+    </section>
+
+    <section id="patterns" class="page-break">
+      <h2>الگوهای طراحی و توجیه انتخاب</h2>
+      <p>انتخاب هر الگوی طراحی مستقیماً به یکی از محرک‌های کیفی فاز صفر یا تصمیم‌های معماری فاز یک وصل شده است تا هیچ الگویی به‌صورت تزئینی به مدل تحمیل نشود. جدول ۲ هشت الگوی به‌کاررفته را خلاصه می‌کند.</p>
+
+      <p class="table-caption">جدول ۲: الگوهای طراحی استفاده‌شده در کلاس دیاگرام و پیوند آن‌ها با نیازمندی‌ها</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الگو</th>
+              <th>کلاس‌ها و رابط‌های درگیر</th>
+              <th>دلیل انتخاب و پیوند معماری</th>
+              <th>پیامد یا هزینهٔ پذیرفته‌شده</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><bdi>Adapter</bdi></strong></td>
+              <td><code>IPushProvider</code>, <code>FcmAdapter</code>, <code>ApnsAdapter</code>, <code>FakePushProvider</code></td>
+              <td>جداسازی تفاوت‌های قالب پیام، احراز هویت و کدهای خطای <bdi>FCM HTTP v1</bdi> و <bdi>APNs HTTP/2</bdi> از هستهٔ <code>DispatchWorker</code> (<code>ADR-003</code>، <code>QA3</code>، <code>B15</code>).</td>
+              <td>امکانات اختصاصی هر ارائه‌دهنده که خارج از قرارداد مشترک باشد به تصمیم جداگانه نیاز دارد.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Template Method</bdi></strong></td>
+              <td><code>BasePushAdapter.send()</code> و متدهای محافظت‌شدهٔ آن</td>
+              <td>ثابت نگه‌داشتن ترتیب بررسی سقف ۴ کیلوبایت (<code>C1</code>)، خواندن کلید از گاوصندوق، ارسال و نرمال‌سازی خطا بدون تکرار کد در آداپتورهای واقعی.</td>
+              <td>آداپتورهای تستی بدون شبکه (مثل <code>FakePushProvider</code>) نباید از آن ارث ببرند؛ به همین دلیل مستقیم <code>IPushProvider</code> را پیاده می‌کنند.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Strategy</bdi></strong></td>
+              <td><code>IRetryBackoffStrategy</code> و سلسله‌مراتب <code>AudienceSelector</code></td>
+              <td>امکان تعویض الگوریتم فاصلهٔ تلاش مجدد (نمایی با <bdi>jitter</bdi> یا احترام به <bdi>Retry-After</bdi>) و روش تعیین مخاطب (لیست، موضوع، تگ) بدون تغییر حلقهٔ <bdi>Worker</bdi> (<code>ADR-004</code>، <code>ADR-008</code>، <code>B12</code>).</td>
+              <td>افزودن نوع مخاطب جدید نیازمند پشتیبانی معادل در کوئری <code>IDeviceRepository</code> است.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Registry / Factory</bdi></strong></td>
+              <td><code>ProviderRegistry</code>, <code>IPushProviderFactory</code></td>
+              <td>ثبت و ساخت آداپتورهای جدید از طریق پیکربندی با صفر خط تغییر در <code>DispatchWorker</code> برای تحقق معیار حداکثر ۳ نفر-روز در <code>QA3</code> و <code>AC9</code>.</td>
+              <td>پیکربندی نامعتبر در زمان راه‌اندازی باید با خطای سریع شناسایی شود.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Facade</bdi></strong></td>
+              <td><code>NotificationOrchestrator</code>, <code>PushClientSdk</code></td>
+              <td>پنهان‌کردن هماهنگی میان <code>idempotency</code>، اعتبارسنجی، تراکنش اتمیک و رجیستری پشت یک نقطهٔ ورود روشن برای سرور و همچنین ساده نگه‌داشتن ادغام <bdi>SDK</bdi> برای برنامه‌نویس اپ (<code>G1</code>، <code>ADR-001</code>، <code>ADR-006</code>).</td>
+              <td>نباید به «کلاس خدا» تبدیل شود؛ منطق تخصصی در سرویس‌ها و مخازن جداگانه باقی می‌ماند.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>State</bdi></strong></td>
+              <td><code>CircuitBreaker</code> با <code>CircuitState</code> و چرخهٔ عمر <code>ErasureJob</code> و <code>JobStatus</code></td>
+              <td>مدیریت صریح گذارهای <bdi>Closed</bdi>، <bdi>Open</bdi> و <bdi>Half-Open</bdi> هنگام خطای ۱۵ دقیقه‌ای ارائه‌دهنده (<code>QA2</code>، <code>R1</code>) و جلوگیری از گذار نامعتبر در حذف داده.</td>
+              <td>تنظیم آستانهٔ خطا و زمان خنک‌سازی نیاز به آزمون بار دارد تا کاذب باز نشود.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Repository (Port)</bdi></strong></td>
+              <td><code>IDeviceRepository</code>, <code>IJobQueueRepository</code>, <code>IStatusRepository</code>, <code>IIdempotencyStore</code></td>
+              <td>جدا کردن قواعد دامنه از جزئیات <bdi>PostgreSQL</bdi> و <code>FOR UPDATE SKIP LOCKED</code> مطابق قراردادهای <code>I7</code>، <code>I9</code> و <code>I10</code> و سهولت آزمون واحد با پیاده‌سازی جایگزین.</td>
+              <td>تعداد واسط‌های ذخیره‌سازی بیشتر است اما وابستگی ماژول‌ها قابل‌کنترل می‌ماند.</td>
+            </tr>
+            <tr>
+              <td><strong><bdi>Value Object</bdi></strong></td>
+              <td><code>AppId</code>, <code>IdempotencyKey</code>, <code>TokenRevision</code>, <code>LeaseToken</code>, <code>EncryptedToken</code>, <code>DeliveryOutcome</code></td>
+              <td>حفظ محدودهٔ هر اپ (<code>ADR-005</code>)، مقایسهٔ ایمن نسخهٔ توکن و اجارهٔ کار (<code>ADR-004</code>) و انتقال خطای نرمال‌شده بدون نشت توکن خام به لاگ یا پاسخ.</td>
+              <td>تعداد بیشتری نوع کوچک در مدل ایجاد می‌شود که خوانایی امضای متدها را افزایش می‌دهد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>الگوهایی که عمداً انتخاب نشدند</h3>
+      <p>پرهیز از الگوهای پرهزینه به اندازهٔ انتخاب الگوهای درست در طراحی معماری اثر دارد. برای این پروژهٔ درسی و معماری مونولیت ماژولار، الگوی <strong><bdi>Singleton</bdi></strong> کنار گذاشته شد تا نمونهٔ واحد <code>ProviderRegistry</code> یا <code>IAuthService</code> از طریق تزریق وابستگی (<bdi>Dependency Injection</bdi>) مدیریت شود و آزمون‌پذیری موازی از بین نرود. همچنین <strong><bdi>Event Sourcing</bdi></strong> و <strong><bdi>ESB / Mediator</bdi></strong> به‌دلیل افزودن سربار نگهداری و ناسازگاری با بودجهٔ محدود تیم (<code>C5</code>) و انتخاب پایگاه‌دادهٔ واحد در <code>ADR-007</code> انتخاب نشدند. الگوی <strong><bdi>Observer</bdi></strong> نیز تنها در مقیاس سبک <code>INotificationCallback</code> درون <bdi>SDK</bdi> دیده شده است و یک گذرگاه رویداد درون‌پروسه‌ای در سمت سرور وجود ندارد.</p>
+    </section>
+
+    <section id="decisions" class="page-break">
+      <h2>تصمیم‌های مهم طراحی شی‌گرا</h2>
+
+      <article class="decision">
+        <h3>۱. خروج فراخوانی شبکه از مرز تراکنش پایگاه‌داده</h3>
+        <p>در طراحی <code>DispatchWorker</code>، گرفتن کار از <code>IJobQueueRepository.claimReady()</code> در یک تراکنش کوتاه با <code>LeaseToken</code> انجام می‌شود و تراکنش بلافاصله پایان می‌یابد. فراخوانی شبکه در <code>IPushProvider.send()</code> بیرون از قفل پایگاه‌داده صورت می‌گیرد و نتیجه تنها زمانی در <code>completeIfLeaseMatches()</code> ثبت می‌شود که توکن اجاره هنوز متعلق به همان <bdi>Worker</bdi> باشد. این تصمیم مانع اشغال اتصال‌های <bdi>PostgreSQL</bdi> هنگام کندی یا قطع ارائه‌دهنده می‌شود (<code>ADR-004</code> و <code>ADR-007</code>).</p>
+      </article>
+
+      <article class="decision">
+        <h3>۲. ابطال توکن مبتنی بر نسخه و جلوگیری از تداخل پاسخ دیررس</h3>
+        <p>هر <code>Installation</code> یک <code>TokenRevision</code> صعودی نگه می‌دارد و هر <code>DirectDispatchJob</code> نسخهٔ توکن زمان تولید یا خواندن را حمل می‌کند. اگر ارائه‌دهنده خطای <code>INVALID_TOKEN</code> برگرداند، <code>DeviceRegistry.invalidateToken()</code> فقط در صورتی توکن را غیرفعال می‌کند که نسخهٔ فعلی با نسخهٔ ردشده برابر باشد. در نتیجه، پاسخ دیررس مربوط به توکن قدیمی نمی‌تواند توکن تازهٔ ثبت‌شده را پاک کند (<code>ADR-004</code> و <code>AC1</code>).</p>
+      </article>
+
+      <article class="decision">
+        <h3>۳. ارزیابی رضایت در لحظهٔ ارسال و حذف هماهنگ در همهٔ مخازن</h3>
+        <p>بررسی رضایت تنها در لحظهٔ پذیرش درخواست کافی نیست، چون کاربر ممکن است هنگام گسترش کمپین یا صف تلاش مجدد اشتراک خود را لغو کند. متد <code>DeviceRegistry.canDispatchNow()</code> درست پیش از ارسال و هر بار <bdi>retry</bdi> فراخوانی می‌شود تا سقف ۶۰ ثانیهٔ <code>AC7</code> برقرار بماند. افزون بر آن، <code>PrivacyWorkflow</code> علاوه بر رجیستری، صف کار، سوابق وضعیت و <code>DeadLetterStore</code> را هم پاکسازی می‌کند و تاریخ منقضی‌شدن نسخه‌های پشتیبان را در <code>verifyBackupExpiry()</code> می‌سنجد تا تعهد ۲۴ ساعتهٔ <code>ADR-009</code> قابل اثبات باشد.</p>
+      </article>
+
+      <article class="decision">
+        <h3>۴. تزریق <code>IClock</code> و جداسازی <code>FakePushProvider</code> از ارث‌بری اشتباه</h3>
+        <p>استفاده از واسط <code>IClock</code> درون <code>RetryCoordinator</code> باعث می‌شود محاسبهٔ فاصلهٔ <code>backoff</code>، انقضای <code>LeaseToken</code> و رفتار <code>CircuitBreaker</code> در تست‌های خودکار بدون وابستگی به ساعت سیستم قابل بازتولید باشد. همچنین <code>FakePushProvider</code> به‌جای ارث‌بری از <code>BasePushAdapter</code> مستقیم واسط <code>IPushProvider</code> را پیاده می‌کند؛ چون نیازی به <code>ISecretsVault</code> یا <bdi>HTTP</bdi> ندارد و این تفکیک اصل جایگزینی لیسکوف (<bdi>LSP</bdi>) را حفظ می‌کند.</p>
+      </article>
+
+      <article class="decision">
+        <h3>۵. تفکیک مسیر ثبت نتیجه از خواندن آمار و ترکیب‌پذیری به‌جای ارث‌بری عمیق</h3>
+        <p>در <code>IStatusRepository</code>، متدهای نوشتن نتیجه (<code>recordOutcome</code> و <code>recordClientEvent</code>) از خواندن خلاصهٔ تجمیعی (<code>getSummary</code>) جدا شده‌اند تا گزارش‌گیری توسعه‌دهنده با موج ارسال تداخل پیدا نکند و امکان نگهداری شمارنده‌های مستقل و تطبیق آن‌ها با رویدادها حفظ شود (<code>F3</code> و <code>AC8</code>). همچنین در کل مدل بیش از یک سطح ارث‌بری وجود ندارد و همکاری اجزا با ترکیب و تزریق واسط‌ها مدل شده است تا پیچیدگی تغییر کاهش یابد.</p>
+      </article>
+    </section>
+
+    <section id="traceability" class="page-break">
+      <h2>ماتریس ردگیری به فاز صفر و فاز یک</h2>
+      <p>جدول ۳ نشان می‌دهد هر گروه از نیازمندی‌های بک‌لاگ فاز صفر، قراردادهای واسط و تصمیم‌های معماری فاز یک دقیقاً به کدام کلاس‌ها و رابط‌ها در نمودارهای فاز دوم متصل هستند.</p>
+
+      <p class="table-caption">جدول ۳: ردگیری نیازمندی‌ها، قراردادها و <bdi>ADR</bdi>ها به کلاس‌ها و واسط‌های مدل</p>
+      <div class="table-wrap">
+        <table class="trace-table">
+          <thead>
+            <tr>
+              <th>بک‌لاگ فاز صفر / <bdi>F</bdi></th>
+              <th>قرارداد فاز یک</th>
+              <th><bdi>ADR</bdi> و ویژگی کیفی</th>
+              <th>کلاس‌ها و واسط‌های مالک</th>
+              <th>نمودار</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code-cell">B01–B03 / F1 (AC1)</td>
+              <td class="code-cell">I2, I5, I7</td>
+              <td class="code-cell">ADR-006, QA4</td>
+              <td class="code-cell">PushClientSdk, IPermissionHandler, ITokenProvider, BaseSdkTransport, DeviceRegistry, Installation, TokenRevision, IDeviceRepository</td>
+              <td>شکل ۳ و ۶</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B04–B05 / F2, F5 (AC2)</td>
+              <td class="code-cell">I1, I6, I9, I10</td>
+              <td class="code-cell">ADR-001, ADR-002,<br>ADR-007, QA1, QA4</td>
+              <td class="code-cell">ApiGateway, NotificationOrchestrator, IIdempotencyStore, UnitOfWork, DirectDispatchJob, IJobQueueRepository, IStatusRepository, HostApp</td>
+              <td>شکل ۲، ۴ و ۶</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B06–B07 / F6 (AC3)</td>
+              <td class="code-cell">I3, I4, I12</td>
+              <td class="code-cell">ADR-005, QA5</td>
+              <td class="code-cell">IAuthService, BaseCredential, ApiKeyCredential, ClientTokenCredential, ISecretsVault, AppProvisioningService, TokenEncryptor, AuthContext</td>
+              <td>شکل ۲ و ۳</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B08 / F3 (AC4)</td>
+              <td class="code-cell">I1, I6, I10</td>
+              <td class="code-cell">ADR-002, ADR-007, QA2</td>
+              <td class="code-cell">NotificationStatusDto, AggregateCounts, NotificationStatus, IStatusRepository</td>
+              <td>شکل ۲ و ۴</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B09 / F4 (AC5)</td>
+              <td class="code-cell">I8, I9, I11,<br>I13, I14</td>
+              <td class="code-cell">ADR-004, QA2</td>
+              <td class="code-cell">DispatchWorker, RetryCoordinator, IRetryBackoffStrategy, CircuitBreaker, DeadLetterStore, DeliveryOutcome, LeaseToken</td>
+              <td>شکل ۴ و ۵</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B10 / F7 (AC6)</td>
+              <td class="code-cell">I5, I9, I10</td>
+              <td class="code-cell">ADR-008, QA1</td>
+              <td class="code-cell">CampaignExpansionJob, CampaignExpansionWorker, ExpansionCheckpoint, IAudienceResolver, AudiencePage, ExplicitListSelector, TopicSelector</td>
+              <td>شکل ۳ و ۴</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B11 / F8 (AC7)</td>
+              <td class="code-cell">I2, I3, I5,<br>I9, I10</td>
+              <td class="code-cell">ADR-009, QA5</td>
+              <td class="code-cell">ConsentRecord, ConsentState, DeviceRegistry.canDispatchNow(), PrivacyWorkflow, ErasureJob, ErasureQueueJob, DeadLetterStore.purgeSubject()</td>
+              <td>شکل ۳، ۴ و ۶</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B12–B14 / F3, F5, F7 (AC8)</td>
+              <td class="code-cell">I2, I5, I10, I11</td>
+              <td class="code-cell">ADR-006, ADR-008</td>
+              <td class="code-cell">TagSelector, TagAssignment, RichPayload, ActionButton, NotificationPayloadView, PlatformEvent, IEventReporter, IDeepLinkValidator, INotificationCallback</td>
+              <td>شکل ۳، ۵ و ۶</td>
+            </tr>
+            <tr>
+              <td class="code-cell">B15 / F9 (AC9)</td>
+              <td class="code-cell">I11, I13, I14</td>
+              <td class="code-cell">ADR-003, QA3</td>
+              <td class="code-cell">IPushProvider, IPushProviderFactory, ProviderRegistry, BasePushAdapter, FcmAdapter, ApnsAdapter, FakePushProvider</td>
+              <td>شکل ۵</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>پارامترهای باز پیش از پیاده‌سازی</h3>
+      <p>این سند طراحی ساختاری را ثابت می‌کند، اما چند مقدار عملیاتی باید پیش از شروع کدنویسی فاز بعد با آزمون یا تصمیم تیم تعیین شوند: اندازهٔ بهینهٔ هر دسته در <code>CampaignExpansionJob.batchSize</code> روی سخت‌افزار واقعی <bdi>PostgreSQL</bdi>، سقف دقیق زمان اجاره در <code>LeaseToken</code> بر پایهٔ صدک تأخیر <bdi>FCM</bdi> و <bdi>APNs</bdi>، آستانهٔ خطا و زمان خنک‌سازی <code>CircuitBreaker</code>، و سیاست نگهداری نسخهٔ پشتیبان برای انطباق دقیق با تعهد ۲۴ ساعتهٔ حذف داده در <code>ADR-009</code>.</p>
+    </section>
+
+    <section id="references">
+      <h2>منابع</h2>
+      <ul>
+        <li>گزارش فاز صفر پروژه: تعریف مسئله و تحلیل نیازمندی‌ها (دانشگاه علم و صنعت ایران، آبان ۱۴۰۵)، <code>docs/phase-0/requirements.pdf</code>.</li>
+        <li>گزارش فاز یک پروژه: معماری <bdi>SDK</bdi> اعلان پوش، <code>docs/phase-1/index.html</code> و <code>docs/phase-1/components.dot</code>.</li>
+        <li class="ltr-ref">OMG Unified Modeling Language (UML) Version 2.5.1, Sections 7, 11, and 14.</li>
+        <li class="ltr-ref">Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1994). Design Patterns: Elements of Reusable Object-Oriented Software.</li>
+        <li class="ltr-ref">PostgreSQL Documentation: SELECT Locking Clause (FOR UPDATE SKIP LOCKED).</li>
+        <li class="ltr-ref">Firebase Cloud Messaging HTTP v1 API and Error Codes Documentation.</li>
+        <li class="ltr-ref">Apple Developer Documentation: Sending Notification Requests to APNs and Handling Responses.</li>
+      </ul>
+    </section>
+
+    <footer>
+      نسخهٔ چاپی این گزارش با تنظیمات <code>@media print</code> روی کاغذ <bdi>A4</bdi> قابل ذخیره به‌صورت <bdi>PDF</bdi> است. برای بازتولید نمودارهای <bdi>SVG</bdi> از پوشهٔ <code>studio/</code> دستور <code>npm run render:classes</code> را اجرا کنید.
+    </footer>
+  </main>
+</body>
+</html>
