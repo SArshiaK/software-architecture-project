@@ -41,7 +41,11 @@ const darkTheme = {
   fontFamily: "Inter, sans-serif",
 };
 
-export function MermaidDiagram() {
+type Props = {
+  source?: string;
+};
+
+export function MermaidDiagram({ source = architectureMermaid }: Props) {
   const scheme = useComputedColorScheme("dark");
   const renderId = useId().replace(/:/g, "");
   const [svg, setSvg] = useState("");
@@ -56,7 +60,7 @@ export function MermaidDiagram() {
       themeVariables: scheme === "dark" ? darkTheme : lightTheme,
     });
     mermaid
-      .render(`uml-${renderId}-${scheme}`, architectureMermaid)
+      .render(`uml-${renderId}-${scheme}`, source)
       .then((result) => {
         if (!cancelled) {
           setSvg(result.svg);
@@ -71,7 +75,7 @@ export function MermaidDiagram() {
     return () => {
       cancelled = true;
     };
-  }, [renderId, scheme]);
+  }, [renderId, scheme, source]);
 
   if (error) {
     return <pre style={{ color: "#B91C1C", whiteSpace: "pre-wrap" }}>{error}</pre>;
