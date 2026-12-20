@@ -1,0 +1,217 @@
+classDiagram
+  direction LR
+
+  class AuthScope {
+    <<enumeration>>
+    NOTIFICATION_SEND
+    NOTIFICATION_READ
+    DEVICE_REGISTER
+    CONSENT_WRITE
+    EVENT_REPORT
+    APP_PROVISION
+    PRIVACY_ERASE
+  }
+
+  class CredentialStatus {
+    <<enumeration>>
+    ACTIVE
+    ROTATING
+    REVOKED
+    EXPIRED
+  }
+
+  class RolePrincipal {
+    <<enumeration>>
+    API_ROLE
+    DISPATCH_WORKER
+    FCM_ADAPTER
+    APNS_ADAPTER
+    ADMIN_OPERATOR
+  }
+
+  class AppId {
+    <<valueObject>>
+    +UUID value
+    +equals(other: AppId) bool
+  }
+
+  class IdempotencyKey {
+    <<valueObject>>
+    +String value
+    +validate() bool
+  }
+
+  class AuthContext {
+    <<valueObject>>
+    +AppId appId
+    +String subjectId
+    +UUID installationId
+    +Set~AuthScope~ scopes
+    +hasScope(scope: AuthScope) bool
+  }
+
+  class SendNotificationRequest {
+    <<valueObject>>
+    +IdempotencyKey idempotencyKey
+    +AudienceSelector selector
+    +RichPayload payload
+    +PayloadPriority priority
+    +int ttlSeconds
+  }
+
+  class AcceptedNotificationDto {
+    <<valueObject>>
+    +UUID messageId
+    +String statusUrl
+    +Instant acceptedAt
+  }
+
+  class NotificationStatusDto {
+    <<valueObject>>
+    +UUID messageId
+    +NotificationStatus status
+    +AggregateCounts counts
+  }
+
+  class AppProvisionRequest {
+    <<valueObject>>
+    +AppId appId
+    +String registrationKey
+    +ProviderType providerType
+    +ByteArray rawCredential
+  }
+
+  class SecretValue {
+    <<valueObject>>
+    -ByteArray encryptedBytes
+    +int version
+    +ProviderType provider
+  }
+
+  class IdempotencyRecord {
+    +AppId appId
+    +IdempotencyKey key
+    +String payloadHash
+    +UUID messageId
+    +Instant createdAt
+    +matchesPayload(hash: String) bool
+  }
+
+  class BaseCredential {
+    <<abstract>>
+    #UUID credentialId
+    #AppId appId
+    #Set~AuthScope~ scopes
+    #CredentialStatus status
+    #Instant expiresAt
+    +isValidAt(now: Instant) bool
+    +hasScope(scope: AuthScope) bool
+    +getCredentialKind()* String
+  }
+
+  class ApiKeyCredential {
+    -String keyHash
+    -Instant rotationOverlapUntil
+    +matchesHash(hash: String) bool
+    +isWithinOverlap(now: Instant) bool
+    +getCredentialKind() String
+  }
+
+  class ClientTokenCredential {
+    -String subjectId
+    -UUID installationId
+    -String issuer
+    +isBoundTo(installationId: UUID) bool
+    +getCredentialKind() String
+  }
+
+  class IAuthService {
+    <<interface>>
+    +authenticate(rawToken: String, required: AuthScope) AuthContext
+    +rotateApiKey(appId: AppId, overlapSeconds: int) String
+    +revokeKey(credentialId: UUID) void
+  }
+
+  class ISecretsVault {
+    <<interface>>
+    +getSecret(role: RolePrincipal, appId: AppId, key: String) SecretValue
+    +putProviderCredential(appId: AppId, provider: ProviderType, secret: ByteArray) void
+    +getSigningMaterial(appId: AppId) ByteArray
+  }
+
+  class IIdempotencyStore {
+    <<interface>>
+    +find(appId: AppId, key: IdempotencyKey) IdempotencyRecord
+    +save(record: IdempotencyRecord) void
+  }
+
+  class RateLimiter {
+    -Map~AppId,int~ perAppLimits
+    +tryAcquire(appId: AppId, scope: AuthScope) bool
+  }
+
+  class UnitOfWork {
+    +executeInTransaction(work: Action) void
+  }
+
+  class ApiGateway {
+    -IAuthService auth
+    -RateLimiter rateLimiter
+    -NotificationOrchestrator orchestrator
+    -DeviceRegistry registry
+    +postNotification(token: String, req: SendNotificationRequest) AcceptedNotificationDto
+    +getNotificationStatus(token: String, messageId: UUID) NotificationStatusDto
+    +postDeviceRegistration(token: String, req: RegistrationRequest) UUID
+    +putConsent(token: String, installationId: UUID, req: ConsentUpdateRequest) void
+    +postNotificationEvent(token: String, event: PlatformEvent) void
+    +postAppProvision(token: String, req: AppProvisionRequest) void
+    +postPrivacyErasure(token: String, subjectId: String) UUID
+  }
+
+  class NotificationOrchestrator {
+    -DeviceRegistry registry
+    -IJobQueueRepository queueRepo
+    -IStatusRepository statusRepo
+    -IIdempotencyStore idempotencyStore
+    -AppProvisioningService provisioning
+    -IPrivacyErasureCoordinator privacy
+    -UnitOfWork unitOfWork
+    +acceptSend(ctx: AuthContext, req: SendNotificationRequest) AcceptedNotificationDto
+    +queryStatus(ctx: AuthContext, messageId: UUID) NotificationStatusDto
+    +recordClientEvent(ctx: AuthContext, event: PlatformEvent) void
+    +requestErasure(ctx: AuthContext, subjectId: String) UUID
+  }
+
+  class AppProvisioningService {
+    -ISecretsVault vault
+    -IAuthService auth
+    +provisionApp(ctx: AuthContext, req: AppProvisionRequest) void
+    +rotateAppKey(ctx: AuthContext) String
+  }
+
+  BaseCredential <|-- ApiKeyCredential
+  BaseCredential <|-- ClientTokenCredential
+  BaseCredential --> CredentialStatus
+  BaseCredential --> AuthScope
+  BaseCredential --> AppId
+
+  IAuthService ..> BaseCredential : verifies
+  IAuthService ..> AuthContext : returns
+  IAuthService ..> ISecretsVault : I12 signing key
+  ISecretsVault ..> SecretValue : returns
+  ISecretsVault ..> RolePrincipal : enforces
+
+  ApiGateway --> IAuthService : I4
+  ApiGateway --> RateLimiter
+  ApiGateway --> NotificationOrchestrator : I6
+  ApiGateway ..> SendNotificationRequest : accepts
+  ApiGateway ..> AcceptedNotificationDto : 202
+  ApiGateway ..> NotificationStatusDto : returns
+
+  NotificationOrchestrator --> IIdempotencyStore : dedup
+  NotificationOrchestrator --> UnitOfWork : atomic commit
+  NotificationOrchestrator --> AppProvisioningService
+  IIdempotencyStore ..> IdempotencyRecord : stores
+  AppProvisioningService --> ISecretsVault : I12
+  AppProvisioningService --> IAuthService
+  AppProvisioningService ..> AppProvisionRequest : consumes
