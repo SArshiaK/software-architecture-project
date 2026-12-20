@@ -4,7 +4,7 @@ A mobile SDK and a multi-app notification platform for Android and iOS. The cust
 
 | Path | Contents |
 | --- | --- |
-| [docs](docs/) | Phase reports and component diagrams |
+| [docs](docs/) | Phase reports, component diagrams, and class diagrams |
 | [studio](studio/) | Interactive architecture walkthrough |
 | [studio/design-system](studio/design-system/) | Studio interface design guide |
 
@@ -17,6 +17,7 @@ Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf) and the [Phase
 - `phase-1-v2` - Architecture revision aligned with Phase 0.
 - `phase-1-v3` - Detailed component diagram, embedded legend, and interface contracts. See the [Phase 1 report](docs/phase-1/index.html).
 - `phase-1-v4` - Cleaner diagram layout and live studio. [https://sarshiak.github.io/software-architecture-project/](https://sarshiak.github.io/software-architecture-project/)
+- `phase-2` - UML class design for the approved architecture. See the [Phase 2 report](docs/phase-2/index.html).
 - Create `phase-2` and later tags on each phase's delivery commit.
 
 ## Live studio
@@ -32,3 +33,5 @@ cd studio
 npm ci
 npm run dev
 ```
+
+With the studio running, the Phase 2 class-design report is at [http://localhost:5173/phase-2/](http://localhost:5173/phase-2/).

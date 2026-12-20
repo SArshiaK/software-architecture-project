@@ -10,6 +10,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
+  IconBox,
   IconCode,
   IconGitCompare,
   IconListDetails,
@@ -18,6 +19,7 @@ import {
 } from "@tabler/icons-react";
 import { type Room } from "./data";
 import { CanvasScene } from "./scenes/CanvasScene";
+import { ClassScene } from "./scenes/ClassScene";
 import { CompareScene } from "./scenes/CompareScene";
 import { DecisionsScene } from "./scenes/DecisionsScene";
 import { MermaidScene } from "./scenes/MermaidScene";
@@ -26,6 +28,7 @@ import { ThemeToggle } from "./ui/ThemeToggle";
 
 const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }[] = [
   { id: "canvas", label: "Component diagram", detail: "Detailed view and overview", icon: IconRoute },
+  { id: "classes", label: "Class diagrams", detail: "Click a component to inspect", icon: IconBox },
   { id: "mermaid", label: "Mermaid", detail: "Text-based overview", icon: IconCode },
   { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare },
   { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3 },
@@ -33,10 +36,11 @@ const rooms: { id: Room; label: string; detail: string; icon: typeof IconRoute }
 ];
 
 export default function App() {
-  const [opened, { toggle, close }] = useDisclosure(true);
+  const [opened, { toggle, close }] = useDisclosure(false);
   const isMobile = useMediaQuery("(max-width: 48em)");
-  const [room, setRoom] = useState<Room>("canvas");
+  const [room, setRoom] = useState<Room>("classes");
   const [stageId, setStageId] = useState("");
+  const [classId, setClassId] = useState("");
   const [partId, setPartId] = useState("host");
   const [decisionIndex, setDecisionIndex] = useState(0);
   const current = rooms.find((item) => item.id === room) ?? rooms[0];
@@ -107,6 +111,17 @@ export default function App() {
       <AppShell.Main style={{ containerType: "inline-size" }}>
         {room === "canvas" ? (
           <CanvasScene activeId={stageId} onSelect={setStageId} />
+        ) : null}
+        {room === "classes" ? (
+          <ClassScene
+            activeId={classId}
+            onSelect={(id) => {
+              setClassId(id);
+              if (id) {
+                close();
+              }
+            }}
+          />
         ) : null}
         {room === "mermaid" ? <MermaidScene /> : null}
         {room === "compare" ? <CompareScene /> : null}

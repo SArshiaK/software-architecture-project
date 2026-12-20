@@ -1,0 +1,57 @@
+@startuml 02-registry-domain
+!include _style.iuml
+title Registry domain
+left to right direction
+
+class App {
+  appId
+  active
+}
+
+class Subject {
+  userId
+}
+
+class Installation {
+  platform
+  status
+}
+
+class DeviceToken {
+  revision
+  valid
+}
+
+class ConsentRecord {
+  state
+}
+
+class Topic {
+  name
+}
+
+enum Platform <<enumeration>> {
+  ANDROID
+  IOS
+}
+
+enum ConsentState <<enumeration>> {
+  GRANTED
+  DENIED
+  UNKNOWN
+}
+
+App "1" *-- "0..*" Subject : scopes
+App "1" *-- "0..*" Installation : owns
+App "1" *-- "0..*" Topic : defines
+Subject "1" -- "0..*" Installation : binds
+Installation "1" *-- "1..*" DeviceToken : revisions
+Installation "1" *-- "1..*" ConsentRecord : consent
+Installation "0..*" -- "0..*" Topic : membership
+Installation --> Platform
+ConsentRecord --> ConsentState
+
+legend bottom
+  A provider rejection retires only the matching token revision.
+endlegend
+@enduml

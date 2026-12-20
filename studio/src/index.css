@@ -125,6 +125,94 @@ body {
   min-height: calc(100dvh - 88px);
 }
 
+.mantine-AppShell-main:has(.class-scene) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+.class-scene {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.class-heading {
+  min-width: 0;
+}
+
+.class-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.class-stage .official-component-diagram svg {
+  display: block;
+  width: 1340px;
+  height: 1220px;
+  max-width: none;
+}
+
+.official-component-diagram g.node {
+  cursor: pointer;
+}
+
+.official-component-diagram g.node:hover rect,
+.official-component-diagram g.node:hover path,
+.official-component-diagram g.node:hover ellipse,
+.official-component-diagram g.node:focus-visible rect,
+.official-component-diagram g.node:focus-visible path,
+.official-component-diagram g.node:focus-visible ellipse {
+  stroke: #059669;
+  stroke-width: 2.2;
+}
+
+.official-component-diagram g.node:focus {
+  outline: none;
+}
+
+.class-stage .zoom-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.class-stage .zoom-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--diagram-frame) 88%, transparent);
+}
+
+.class-stage .zoom-scroll {
+  max-height: none;
+  height: 100%;
+}
+
+.zoom-scroll:has(> .zoom-fit) {
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+}
+
+.zoom-fit {
+  margin: auto;
+}
+
+.class-diagram-img {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  background: #ffffff;
+}
+
 .diagram-frame--canvas {
   display: flex;
   flex-direction: column;
@@ -190,6 +278,26 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   max-height: min(64vh, 560px);
+  scrollbar-width: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.zoom-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.zoom-scroll.is-pannable {
+  cursor: grab;
+}
+
+.zoom-scroll.is-panning {
+  cursor: grabbing;
+}
+
+.zoom-scroll img,
+.zoom-scroll svg {
+  -webkit-user-drag: none;
 }
 
 .diagram-frame-full .zoom-scroll,

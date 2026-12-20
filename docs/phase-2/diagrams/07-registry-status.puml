@@ -1,0 +1,53 @@
+@startuml 07-registry-status
+!include _style.iuml
+title Device registry and status
+left to right direction
+
+interface DeviceRegistry <<interface>> {
+  + register()
+  + checkEligibility()
+  + invalidateToken()
+}
+
+class DeviceRegistryService
+
+class Installation {
+  status
+}
+
+class DeviceToken {
+  revision
+  valid
+}
+
+class ConsentRecord {
+  state
+}
+
+interface InstallationStore <<interface>> {
+  + find()
+  + save()
+}
+
+class PostgresInstallationStore
+
+interface StatusStore <<interface>> {
+  + recordOutcome()
+  + recordEvent()
+  + readStatus()
+}
+
+class StatusStoreService
+
+DeviceRegistry <|.. DeviceRegistryService
+DeviceRegistryService --> Installation
+Installation "1" *-- "1..*" DeviceToken
+Installation "1" *-- "1..*" ConsentRecord
+DeviceRegistryService --> InstallationStore : I7
+InstallationStore <|.. PostgresInstallationStore
+StatusStore <|.. StatusStoreService
+
+legend bottom
+  Eligibility is checked at expansion and again just before send. Consent and the current token decide it.
+endlegend
+@enduml

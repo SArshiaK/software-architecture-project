@@ -1,4 +1,4 @@
-export type Room = "canvas" | "mermaid" | "compare" | "parts" | "decisions";
+export type Room = "canvas" | "classes" | "mermaid" | "compare" | "parts" | "decisions";
 
 export const parts = [
   {

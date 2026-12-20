@@ -1,0 +1,67 @@
+@startuml 13-core-collaboration
+!include _style.iuml
+title Core collaboration
+
+class ApiGateway {
+  + handle()
+}
+interface Authenticator <<interface>> {
+  + authenticate()
+}
+interface NotificationOrchestrator <<interface>> {
+  + accept()
+}
+class OrchestratorService
+interface DeviceRegistry <<interface>> {
+  + checkEligibility()
+}
+interface JobProducer <<interface>> {
+  + enqueue()
+}
+interface StatusStore <<interface>> {
+  + recordOutcome()
+}
+class DispatchWorker {
+  + runOnce()
+}
+interface JobConsumer <<interface>> {
+  + claim()
+}
+class ProviderRouter {
+  + resolve()
+}
+interface IPushProvider <<interface>> {
+  + send()
+}
+class FcmAdapter
+class ApnsAdapter
+interface FailurePolicy <<interface>> {
+  + decide()
+}
+class CampaignExpansionWorker {
+  + expandNextRange()
+}
+class PrivacyWorker {
+  + processNext()
+}
+
+ApiGateway --> Authenticator : I4
+ApiGateway --> NotificationOrchestrator : I6
+NotificationOrchestrator <|.. OrchestratorService
+OrchestratorService --> DeviceRegistry : I5
+OrchestratorService --> JobProducer : I9
+OrchestratorService --> StatusStore : I10
+
+DispatchWorker --> JobConsumer : I9
+DispatchWorker --> DeviceRegistry : I5
+DispatchWorker --> ProviderRouter
+DispatchWorker --> FailurePolicy : I8
+ProviderRouter --> IPushProvider : I11
+IPushProvider <|.. FcmAdapter
+IPushProvider <|.. ApnsAdapter
+
+CampaignExpansionWorker --> DeviceRegistry : I5
+CampaignExpansionWorker --> JobProducer : I9
+PrivacyWorker --> DeviceRegistry : I5
+PrivacyWorker --> StatusStore : I10
+@enduml

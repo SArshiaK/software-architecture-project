@@ -1,0 +1,57 @@
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 0
+skinparam classAttributeIconSize 0
+skinparam classFontSize 14
+skinparam classFontName Arial
+skinparam classFontStyle bold
+skinparam nodesep 48
+skinparam ranksep 56
+skinparam padding 8
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A5F
+  HeaderBackgroundColor #E8EEF5
+  FontColor #0F172A
+  AttributeFontColor #0F172A
+  AttributeFontSize 12
+  AttributeFontName Arial
+  StereotypeFontColor #475569
+  StereotypeFontSize 11
+}
+skinparam interface {
+  BackgroundColor #ECFDF5
+  BorderColor #047857
+  HeaderBackgroundColor #D1FAE5
+  FontColor #0F172A
+}
+skinparam abstract {
+  BackgroundColor #FFF7ED
+  BorderColor #9A3412
+  HeaderBackgroundColor #FFEDD5
+}
+skinparam enum {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+  HeaderBackgroundColor #E2E8F0
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontColor #0F172A
+  FontStyle bold
+}
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #0F172A
+skinparam ArrowFontSize 12
+skinparam TitleFontSize 16
+skinparam TitleFontColor #0F172A
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #71717A
+  FontSize 11
+}
+hide empty members
+hide circle

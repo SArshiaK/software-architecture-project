@@ -1,0 +1,68 @@
+@startuml 03-delivery-domain
+!include _style.iuml
+title Delivery domain
+
+class Notification {
+  messageId
+  status
+}
+
+class NotificationPayload {
+  title
+  body
+}
+
+abstract class TargetSelector <<abstract>>
+class UserSelector
+class InstallationSelector
+class TopicSelector
+class TagSelector
+class RecipientListSelector
+
+abstract class Job <<abstract>> {
+  status
+}
+
+class DispatchJob
+class ExpansionJob
+class ErasureJob
+
+class TargetOutcome {
+  status
+}
+
+class ClientEvent {
+  kind
+}
+
+class ErasureRequest {
+  userId
+  status
+}
+
+enum MessageStatus <<enumeration>> {
+  ACCEPTED
+  DISPATCHING
+  COMPLETED
+  FAILED
+}
+
+TargetSelector <|-- UserSelector
+TargetSelector <|-- InstallationSelector
+TargetSelector <|-- TopicSelector
+TargetSelector <|-- TagSelector
+TargetSelector <|-- RecipientListSelector
+
+Job <|-- DispatchJob
+Job <|-- ExpansionJob
+Job <|-- ErasureJob
+
+Notification "1" *-- "1" NotificationPayload
+Notification "1" *-- "1" TargetSelector
+Notification "1" --> "0..*" DispatchJob : sends
+Notification "1" --> "0..*" ExpansionJob : expands
+Notification "1" --> "0..*" TargetOutcome : reports
+Notification "1" --> "0..*" ClientEvent : observes
+Notification --> MessageStatus
+ErasureRequest "1" *-- "1" ErasureJob : starts
+@enduml

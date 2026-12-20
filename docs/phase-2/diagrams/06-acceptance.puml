@@ -1,0 +1,52 @@
+@startuml 06-acceptance
+!include _style.iuml
+title Request acceptance
+
+interface NotificationOrchestrator <<interface>> {
+  + accept()
+  + status()
+}
+
+class OrchestratorService
+class Notification {
+  messageId
+  status
+}
+
+class RequestValidator {
+  + validate()
+}
+
+interface DeviceRegistry <<interface>> {
+  + resolveTargets()
+}
+
+interface IdempotencyStore <<interface>> {
+  + find()
+}
+
+interface JobProducer <<interface>> {
+  + enqueue()
+}
+
+interface StatusStore <<interface>> {
+  + recordAcceptance()
+}
+
+interface UnitOfWork <<interface>> {
+  + execute()
+}
+
+NotificationOrchestrator <|.. OrchestratorService
+OrchestratorService --> RequestValidator
+OrchestratorService --> DeviceRegistry : I5
+OrchestratorService --> IdempotencyStore
+OrchestratorService --> JobProducer : I9
+OrchestratorService --> StatusStore : I10
+OrchestratorService --> UnitOfWork
+OrchestratorService ..> Notification : accepts
+
+legend bottom
+  Facade. Acceptance, idempotency, status, and the first job commit together. The API then returns 202.
+endlegend
+@enduml

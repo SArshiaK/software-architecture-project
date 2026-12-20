@@ -1,0 +1,56 @@
+@startuml 01-packages
+!pragma layout smetana
+!include _style.iuml
+title Push Notification SDK | Phase 2 packages
+skinparam packageStyle rectangle
+skinparam nodesep 42
+skinparam ranksep 50
+
+package "client" as client
+package "api" as api
+package "identity" as identity
+package "orchestration" as orchestration
+package "registry" as registry
+package "campaign" as campaign
+package "dispatch" as dispatch
+package "privacy" as privacy
+package "provider" as provider
+package "persistence" as persistence
+package "external" as external
+
+client -[hidden]down- api
+api -[hidden]down- orchestration
+identity -[hidden]left- orchestration
+orchestration -[hidden]right- registry
+campaign -[hidden]down- identity
+campaign -[hidden]right- dispatch
+dispatch -[hidden]right- privacy
+dispatch -[hidden]down- provider
+provider -[hidden]right- persistence
+persistence -[hidden]right- external
+
+client ..> api : I2
+api ..> identity : I4
+api ..> orchestration : I6
+api ..> registry : I5
+identity ..> persistence : credentials
+orchestration ..> registry : I5
+orchestration ..> identity : I12
+orchestration ..> persistence : I9, I10
+registry ..> persistence : I7
+dispatch ..> registry : I5
+dispatch ..> persistence : I9, I10
+dispatch ..> provider : I11
+provider ..> identity : I12
+provider ..> external : I13, I14
+campaign ..> registry : I5
+campaign ..> persistence : I9, I10
+privacy ..> registry : I5
+privacy ..> persistence : I9, I10
+
+legend bottom
+  UML package diagram. A dashed arrow is a dependency from client to supplier.
+  IDs match the Phase 1 contracts. The external package holds FCM and APNs.
+  Classifiers live in the later class diagrams; this view only shows module boundaries.
+endlegend
+@enduml

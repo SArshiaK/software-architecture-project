@@ -1,0 +1,50 @@
+@startuml 12-persistence
+!include _style.iuml
+title Persistence and queue
+
+interface UnitOfWork <<interface>> {
+  + execute()
+}
+class PostgresUnitOfWork
+
+interface JobProducer <<interface>> {
+  + enqueue()
+}
+interface JobConsumer <<interface>> {
+  + claim()
+}
+class PostgresJobQueue
+
+abstract class Job <<abstract>> {
+  status
+}
+class DispatchJob
+class ExpansionJob
+class ErasureJob
+
+interface InstallationStore <<interface>> {
+  + save()
+}
+class PostgresInstallationStore
+
+interface IdempotencyStore <<interface>> {
+  + find()
+}
+class PostgresIdempotencyStore
+
+UnitOfWork <|.. PostgresUnitOfWork
+JobProducer <|.. PostgresJobQueue
+JobConsumer <|.. PostgresJobQueue
+Job <|-- DispatchJob
+Job <|-- ExpansionJob
+Job <|-- ErasureJob
+PostgresJobQueue ..> Job
+InstallationStore <|.. PostgresInstallationStore
+IdempotencyStore <|.. PostgresIdempotencyStore
+PostgresUnitOfWork ..> PostgresJobQueue : same transaction
+PostgresUnitOfWork ..> PostgresIdempotencyStore
+
+legend bottom
+  Acceptance, idempotency, and the first job commit together.
+endlegend
+@enduml

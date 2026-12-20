@@ -1,0 +1,46 @@
+@startuml 05-identity
+!include _style.iuml
+title Gateway and identity
+left to right direction
+
+class ApiGateway {
+  + handle()
+}
+
+class RateLimiter {
+  + allow()
+}
+
+interface Authenticator <<interface>> {
+  + authenticate()
+}
+
+class AuthService
+
+class AuthContext {
+  appId
+}
+
+interface CredentialStore <<interface>> {
+  + findKey()
+}
+
+interface SecretsVault <<interface>> {
+  + read()
+  + provision()
+}
+
+class VaultService
+
+ApiGateway --> RateLimiter
+ApiGateway --> Authenticator : I4
+Authenticator <|.. AuthService
+AuthService --> CredentialStore
+AuthService ..> AuthContext : creates
+AuthService --> SecretsVault : I12
+SecretsVault <|.. VaultService
+
+legend bottom
+  Later work uses this appId. Cross-app access is rejected.
+endlegend
+@enduml

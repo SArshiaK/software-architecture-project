@@ -1,0 +1,44 @@
+@startuml 10-campaign
+!include _style.iuml
+title Campaign expansion
+
+class CampaignExpansionWorker {
+  + expandNextRange()
+}
+
+class ExpansionJob {
+  range
+}
+
+class CampaignProgress {
+  checkpoint
+  + advance()
+}
+
+interface JobConsumer <<interface>> {
+  + claim()
+}
+
+interface JobProducer <<interface>> {
+  + enqueue()
+}
+
+interface DeviceRegistry <<interface>> {
+  + resolveRange()
+}
+
+interface StatusStore <<interface>> {
+  + updateCampaign()
+}
+
+CampaignExpansionWorker --> JobConsumer : I9
+CampaignExpansionWorker --> JobProducer : I9
+CampaignExpansionWorker --> DeviceRegistry : I5
+CampaignExpansionWorker --> StatusStore : I10
+CampaignExpansionWorker ..> ExpansionJob
+CampaignExpansionWorker ..> CampaignProgress
+
+legend bottom
+  Each range writes unique dispatch jobs and moves the checkpoint. Current consent overrides the frozen audience.
+endlegend
+@enduml

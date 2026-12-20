@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase 2 | Push Notification SDK Class Design</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #202124; background: #fff; }
+    main { max-width: 1180px; margin: auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+    h1, h2, h3 { line-height: 1.22; }
+    h1 { margin: .35rem 0 1rem; font-size: clamp(2rem, 5vw, 3.1rem); }
+    h2 { margin: 2.4rem 0 .8rem; }
+    h3 { margin-bottom: .35rem; }
+    .phase { margin: 0; font-weight: 650; }
+    nav { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-block: 1.5rem; border-block: 1px solid #c9c9c9; padding: .8rem 0; }
+    a { color: #154779; text-underline-offset: .15em; }
+    code { overflow-wrap: anywhere; font-size: .92em; }
+    table { width: 100%; border-collapse: collapse; margin-block: 1rem; }
+    th, td { padding: .55rem .65rem; border: 1px solid #c9c9c9; text-align: left; vertical-align: top; }
+    thead { background: #f0f0f0; }
+    .table { overflow-x: auto; }
+    .table table { min-width: 40rem; }
+    figure { margin: 1.2rem 0 1.8rem; }
+    figcaption { margin-top: .75rem; }
+    .viewport { overflow: auto; border: 1px solid #c9c9c9; background: #fff; }
+    .viewport img { display: block; width: auto; max-width: none; height: auto; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .55rem; font-size: .95rem; }
+    article { border-top: 1px solid #d5d5d5; margin-top: 1.2rem; }
+    article p { margin: .4rem 0; }
+    .swatch { display: inline-block; width: .85rem; height: .85rem; border: 1px solid #334155; vertical-align: -0.1rem; margin-right: .35rem; }
+    @page { margin: 14mm; }
+    @media print {
+      body { font-size: 10pt; }
+      main { max-width: none; padding: 0; }
+      nav, .actions { display: none; }
+      h2, h3 { break-after: avoid; }
+      figure, article, tr { break-inside: avoid; }
+      .viewport { overflow: visible; border: 0; }
+      .viewport img { width: 100%; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<main>
+<header>
+  <p class="phase">Phase 2 · Class design</p>
+  <h1>Push Notification SDK Class Diagrams</h1>
+  <p>This report designs the internal object structure of the approved Phase 1 architecture. It does not deliver code or an executable skeleton. The model follows the Phase 0 requirements, the Must and Should backlog, and the Phase 1 modular monolith, contracts I1–I14, and decision records ADR-001–ADR-009.</p>
+  <p>Baseline documents: <a href="../phase-0/requirements.pdf">Phase 0 requirements</a> · <a href="../phase-1/index.html">Phase 1 architecture</a> · <a href="https://sarshiak.github.io/software-architecture-project/">architecture studio</a></p>
+</header>
+<nav aria-label="Report contents">
+  <a href="#scope">Scope</a>
+  <a href="#notation">Notation</a>
+  <a href="#packages">Packages</a>
+  <a href="#diagrams">Class diagrams</a>
+  <a href="#catalog">Class catalog</a>
+  <a href="#patterns">Design patterns</a>
+  <a href="#decisions">Design decisions</a>
+  <a href="#traceability">Traceability</a>
+  <a href="#references">References</a>
+</nav>
+
+<section id="scope">
+  <h2>Scope and design baseline</h2>
+  <p>Phase 0 defines a client SDK for Android 8.0+ and iOS 15+, a multi-app notification service, FCM and APNs adapters, retries, status, consent, and later provider extension. Phase 1 selected a modular monolith: the API role accepts work and returns HTTP 202, workers dispatch asynchronously, and PostgreSQL stores acceptance and the job queue in one transaction.</p>
+  <p>The first increment covers Must items B01–B09. The class model also includes the Should items that change structure: campaign expansion (B10), opt-out and erasure (B11), tags and rich payloads (B12–B14), and a replaceable provider adapter (B15). Scheduling, templates, the full dashboard, quiet hours, SMS, email, A/B tests, and send-time optimization stay out of this design.</p>
+  <p>One diagram cannot show every classifier without losing readability. The design is therefore a package view plus twelve class views. Shared interfaces are repeated as suppliers on the views that use them. The catalog lists each classifier once.</p>
+</section>
+
+<section id="notation">
+  <h2>UML notation</h2>
+  <p>The diagrams follow UML 2.5 class notation. Each classifier shows its name and stereotype. Service classes and interfaces list only the operations that express their responsibility. Domain classes list only the attributes needed to understand the relationship. Parameter lists, internal fields, and supporting data types stay in the class catalog.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Element</th><th scope="col">Notation used here</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Class</th><td><span class="swatch" style="background:#E8EEF5"></span>Concrete class with a bold name.</td></tr>
+      <tr><th scope="row">Interface</th><td><span class="swatch" style="background:#D1FAE5"></span>Keyword <code>&lt;&lt;interface&gt;&gt;</code> and an italic name. Realization is a dashed line with a hollow triangle pointing to the interface.</td></tr>
+      <tr><th scope="row">Abstract class</th><td><span class="swatch" style="background:#FFEDD5"></span>Keyword <code>&lt;&lt;abstract&gt;&gt;</code> and an italic name. Generalization is a solid line with a hollow triangle pointing to the parent.</td></tr>
+      <tr><th scope="row">Enumeration</th><td><span class="swatch" style="background:#E2E8F0"></span>Keyword <code>&lt;&lt;enumeration&gt;&gt;</code>. Literals are listed in the attribute compartment.</td></tr>
+      <tr><th scope="row">Data type</th><td>Request, outcome, and view objects are listed in the catalog. A diagram shows one only when the relationship itself depends on it.</td></tr>
+      <tr><th scope="row">External classifier</th><td>Keyword <code>&lt;&lt;external&gt;&gt;</code> for the host app, platform API, FCM, and APNs.</td></tr>
+      <tr><th scope="row">Association</th><td>Solid line. A filled diamond is composition. Multiplicities such as <code>1</code>, <code>0..1</code>, <code>1..*</code>, and <code>0..*</code> sit at the ends. An association class is joined by a dashed line.</td></tr>
+      <tr><th scope="row">Dependency</th><td>Dashed arrow from client to supplier. Labels such as I5 and I11 are the Phase 1 contracts.</td></tr>
+    </tbody>
+  </table></div>
+  <p>PlantUML circle icons are hidden so the class name stays visible. Empty compartments are omitted. Diagrams scroll horizontally when needed. Open SVG shows the full drawing. Sources are in the <code>diagrams</code> folder and can be regenerated with <code>node docs/phase-2/render-diagrams.mjs</code>.</p>
+</section>
+
+<section id="packages">
+  <h2>Package structure</h2>
+  <figure>
+    <div class="viewport"><img src="diagrams/01-packages.svg" alt="UML package diagram of the notification platform modules"></div>
+    <div class="actions"><a href="diagrams/01-packages.svg">Open SVG</a> · <a href="diagrams/01-packages.puml">PlantUML source</a></div>
+    <figcaption>Packages match the Phase 1 modules. Persistence stores module-owned records. Provider adapters depend on the vault for scoped credentials and on the external FCM and APNs services.</figcaption>
+  </figure>
+</section>
+
+<section id="diagrams">
+  <h2>Class diagrams</h2>
+
+  <h3 id="registry-domain">Registry domain</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/02-registry-domain.svg" alt="Registry domain class diagram"></div>
+    <div class="actions"><a href="diagrams/02-registry-domain.svg">Open SVG</a> · <a href="diagrams/02-registry-domain.puml">PlantUML source</a></div>
+    <figcaption>An app owns installations, subjects, topics, and credentials. Each installation composes token revisions and consent records. Topic membership is an association class that stores the audience revision used by campaign expansion. Tokens remain ciphertext; a provider rejection retires only the matching revision.</figcaption>
+  </figure>
+
+  <h3 id="delivery-domain">Delivery domain</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/03-delivery-domain.svg" alt="Delivery domain class diagram"></div>
+    <div class="actions"><a href="diagrams/03-delivery-domain.svg">Open SVG</a> · <a href="diagrams/03-delivery-domain.puml">PlantUML source</a></div>
+    <figcaption>A notification composes its payload and target selector. Direct sends and campaigns share the notification aggregate. Jobs are durable work items with leases. Dispatch jobs are unique by message and installation. Status distinguishes provider acceptance from an observed receipt or open.</figcaption>
+  </figure>
+
+  <h3 id="sdk">Client SDK</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/04-sdk.svg" alt="Client SDK class diagram"></div>
+    <div class="actions"><a href="diagrams/04-sdk.svg">Open SVG</a> · <a href="diagrams/04-sdk.puml">PlantUML source</a></div>
+    <figcaption>The host embeds the SDK. Shared consent, registration, and event reporting live in the abstract SDK. Android and iOS subclasses bind native token and notification callbacks through a bridge. The SDK calls the platform over I2 and leaves routing and retries on the server.</figcaption>
+  </figure>
+
+  <h3 id="identity">API gateway and identity</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/05-identity.svg" alt="API gateway and identity class diagram"></div>
+    <div class="actions"><a href="diagrams/05-identity.svg">Open SVG</a> · <a href="diagrams/05-identity.puml">PlantUML source</a></div>
+    <figcaption>The gateway rate-limits and authenticates before any module work. Auth produces an app-scoped context. Customer keys and client sessions stay in the credential store. Provider secrets stay in the vault and are readable only by the authorized server role.</figcaption>
+  </figure>
+
+  <h3 id="acceptance">Request acceptance</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/06-acceptance.svg" alt="Orchestrator acceptance class diagram"></div>
+    <div class="actions"><a href="diagrams/06-acceptance.svg">Open SVG</a> · <a href="diagrams/06-acceptance.puml">PlantUML source</a></div>
+    <figcaption>NotificationOrchestrator is the I6 facade. Accepting a send validates the request, resolves direct targets when needed, and commits idempotency, status, and the first durable job in one unit of work. Provisioning writes secrets through I12. Erasure requests become durable privacy work.</figcaption>
+  </figure>
+
+  <h3 id="registry-status">Registry and status services</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/07-registry-status.svg" alt="Device registry and status store class diagram"></div>
+    <div class="actions"><a href="diagrams/07-registry-status.svg">Open SVG</a> · <a href="diagrams/07-registry-status.puml">PlantUML source</a></div>
+    <figcaption>DeviceRegistry is the I5 contract. The service encrypts tokens and answers eligibility at expansion and again before dispatch. StatusStore records outcomes and deduplicates client events. A missing receipt remains unknown rather than being reported as delivered.</figcaption>
+  </figure>
+
+  <h3 id="dispatch">Dispatch and failure policy</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/08-dispatch.svg" alt="Dispatch worker and retry policy class diagram"></div>
+    <div class="actions"><a href="diagrams/08-dispatch.svg">Open SVG</a> · <a href="diagrams/08-dispatch.puml">PlantUML source</a></div>
+    <figcaption>A worker claims a leased job, rechecks eligibility, and sends through the provider selected for the platform. The failure policy decides retry, suppression, token invalidation, dead-letter, or an ambiguous record. Circuit breakers are held per provider.</figcaption>
+  </figure>
+
+  <h3 id="providers">Provider adapters</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/09-providers.svg" alt="IPushProvider adapter class diagram"></div>
+    <div class="actions"><a href="diagrams/09-providers.svg">Open SVG</a> · <a href="diagrams/09-providers.puml">PlantUML source</a></div>
+    <figcaption>FCM and APNs adapters realize IPushProvider through a shared template for credentials, payload limits, and outcome mapping. A fake provider can be registered for QA3 without changing DispatchWorker.</figcaption>
+  </figure>
+
+  <h3 id="campaign">Campaign expansion</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/10-campaign.svg" alt="Campaign expansion class diagram"></div>
+    <div class="actions"><a href="diagrams/10-campaign.svg">Open SVG</a> · <a href="diagrams/10-campaign.puml">PlantUML source</a></div>
+    <figcaption>Expansion claims a range job, reads the frozen audience revision, and writes unique dispatch jobs with the next checkpoint in one transaction. Current consent overrides membership captured at acceptance.</figcaption>
+  </figure>
+
+  <h3 id="privacy">Privacy workflow</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/11-privacy.svg" alt="Privacy and erasure class diagram"></div>
+    <div class="actions"><a href="diagrams/11-privacy.svg">Open SVG</a> · <a href="diagrams/11-privacy.puml">PlantUML source</a></div>
+    <figcaption>An erasure request starts one durable job. The privacy worker blocks further use of the subject, cancels linked queue work, and erases registry and status copies. Consent changes update the registry and suppress ineligible pending jobs.</figcaption>
+  </figure>
+
+  <h3 id="persistence">Persistence</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/12-persistence.svg" alt="Persistence and queue class diagram"></div>
+    <div class="actions"><a href="diagrams/12-persistence.svg">Open SVG</a> · <a href="diagrams/12-persistence.puml">PlantUML source</a></div>
+    <figcaption>PostgreSQL realizations sit behind the repository and queue interfaces. The same unit of work commits acceptance and the first job. Job claim uses a lease; the provider call happens after that transaction ends.</figcaption>
+  </figure>
+
+  <h3 id="collaboration">Core collaboration</h3>
+  <figure>
+    <div class="viewport"><img src="diagrams/13-core-collaboration.svg" alt="Core collaboration class diagram from acceptance to provider send"></div>
+    <div class="actions"><a href="diagrams/13-core-collaboration.svg">Open SVG</a> · <a href="diagrams/13-core-collaboration.puml">PlantUML source</a></div>
+    <figcaption>This view shows how the main services collaborate from API acceptance to provider acceptance. Each preceding diagram covers one part of the system. Campaign and privacy workers share the same registry, queue, and status contracts.</figcaption>
+  </figure>
+</section>
+
+<section id="catalog">
+  <h2>Class catalog</h2>
+  <h3>Interfaces</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Interface</th><th scope="col">Responsibility</th><th scope="col">Phase 1 contract</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PushNotificationSdk</th><td>Host-facing SDK operations for initialization, permission, identity, consent, and open handling.</td><td>Client SDK</td></tr>
+      <tr><th scope="row">NativePushBridge</th><td>Platform token and notification callbacks used by the thin SDK.</td><td>ADR-006</td></tr>
+      <tr><th scope="row">Authenticator</th><td>Validate a customer key or client credential and return an app-scoped context.</td><td>I4</td></tr>
+      <tr><th scope="row">SecretsVault</th><td>Read, provision, and rotate secrets by app and server role.</td><td>I12</td></tr>
+      <tr><th scope="row">CredentialStore</th><td>Load and save customer keys and client sessions.</td><td>I4 persistence</td></tr>
+      <tr><th scope="row">NotificationOrchestrator</th><td>Accept sends, read status, record events, provision an app, and request erasure.</td><td>I6</td></tr>
+      <tr><th scope="row">DeviceRegistry</th><td>Register devices, update consent, resolve audiences, check eligibility, invalidate a token revision, and erase a subject.</td><td>I5</td></tr>
+      <tr><th scope="row">StatusStore</th><td>Record acceptance and outcomes, store events, update campaign progress, and erase subject-linked status.</td><td>I10</td></tr>
+      <tr><th scope="row">JobProducer</th><td>Enqueue durable dispatch, expansion, or erasure work.</td><td>I9</td></tr>
+      <tr><th scope="row">JobConsumer</th><td>Claim, complete, reschedule, or dead-letter a leased job.</td><td>I9</td></tr>
+      <tr><th scope="row">JobMaintenance</th><td>Cancel work for an erased subject and suppress ineligible jobs.</td><td>I9</td></tr>
+      <tr><th scope="row">IPushProvider</th><td>Send a normalized request and return a normalized provider outcome.</td><td>I11</td></tr>
+      <tr><th scope="row">FailurePolicy</th><td>Decide the next action after a provider outcome.</td><td>I8</td></tr>
+      <tr><th scope="row">RangePartitioner</th><td>Split a campaign audience into restartable installation ranges.</td><td>ADR-008</td></tr>
+      <tr><th scope="row">UnitOfWork</th><td>Commit acceptance, checkpoints, and outcome writes as one transaction.</td><td>ADR-007</td></tr>
+      <tr><th scope="row">InstallationStore, OutcomeStore, EventStore, IdempotencyStore</th><td>Repository contracts that isolate PostgreSQL records from services.</td><td>I7, I10</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Abstract classes</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Abstract class</th><th scope="col">Why it is abstract</th><th scope="col">Specializations</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">AbstractPushNotificationSdk</th><td>Owns the shared permission, registration, consent, and event flow.</td><td>AndroidPushNotificationSdk, IosPushNotificationSdk</td></tr>
+      <tr><th scope="row">AbstractPushProviderAdapter</th><td>Owns credential fetch, payload limits, and outcome normalization. Subclasses implement transmit and mapResponse.</td><td>FcmAdapter, ApnsAdapter</td></tr>
+      <tr><th scope="row">TargetSelector</th><td>Common selector identity and direct-versus-campaign distinction.</td><td>User, Installation, RecipientList, Topic, Tag</td></tr>
+      <tr><th scope="row">Job</th><td>Shared lease, availability, and status for durable work.</td><td>DispatchJob, ExpansionJob, ErasureJob</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Enumerations</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Enumeration</th><th scope="col">Literals</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Platform</th><td>ANDROID, IOS</td></tr>
+      <tr><th scope="row">InstallationStatus</th><td>ACTIVE, BLOCKED, ERASED</td></tr>
+      <tr><th scope="row">ConsentScope / ConsentState</th><td>APP, TOPIC / GRANTED, DENIED, UNKNOWN</td></tr>
+      <tr><th scope="row">Permission / PermissionState</th><td>SEND, READ_STATUS, REGISTER_DEVICE, ADMIN, ERASE / NOT_DETERMINED, GRANTED, DENIED</td></tr>
+      <tr><th scope="row">Priority / MessageStatus</th><td>URGENT, BULK / ACCEPTED, EXPANDING, DISPATCHING, COMPLETED, FAILED, CANCELED</td></tr>
+      <tr><th scope="row">SelectorKind / JobStatus</th><td>USER, INSTALLATION, RECIPIENT_LIST, TOPIC, TAG / READY, LEASED, COMPLETED, SUPPRESSED, DEAD</td></tr>
+      <tr><th scope="row">TargetStatus / EventKind</th><td>PENDING, PROVIDER_ACCEPTED, RECEIPT_OBSERVED, OPENED, ACTIONED, FAILED, SUPPRESSED / RECEIPT, OPEN, ACTION</td></tr>
+      <tr><th scope="row">ProviderOutcomeKind</th><td>ACCEPTED, RETRYABLE, PERMANENT_FAILURE, INVALID_TOKEN, AMBIGUOUS</td></tr>
+      <tr><th scope="row">FailureDecisionKind / CircuitState</th><td>COMPLETE, RETRY, DEAD_LETTER, INVALIDATE_TOKEN, SUPPRESS, RECORD_AMBIGUOUS / CLOSED, OPEN, HALF_OPEN</td></tr>
+      <tr><th scope="row">SuppressionReason / ErasureStatus</th><td>NONE, OPTED_OUT, ERASED, INVALID_TOKEN, INSTALLATION_INACTIVE, CONSENT_UNKNOWN / ACCEPTED, RUNNING, COMPLETED</td></tr>
+      <tr><th scope="row">ServerRole / SecretKind</th><td>AUTH, ORCHESTRATOR, FCM_ADAPTER, APNS_ADAPTER / CUSTOMER_KEY_MATERIAL, FCM_CREDENTIAL, APNS_CREDENTIAL</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Principal classes</h3>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Class</th><th scope="col">Responsibility</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">App, Subject, Installation, DeviceToken, ConsentRecord</th><td>App-scoped identity, current token revision, and authoritative consent.</td></tr>
+      <tr><th scope="row">Topic, TopicMembership, TagAssignment</th><td>Audience membership for campaign selectors.</td></tr>
+      <tr><th scope="row">Notification, NotificationPayload, CampaignProgress, IdempotencyRecord</th><td>Accepted message, payload fingerprint, expansion checkpoint, and replay protection.</td></tr>
+      <tr><th scope="row">TargetOutcome, ClientEvent, DeadLetterRecord, ErasureRequest</th><td>Per-target status, observed events, exhausted jobs, and durable erasure.</td></tr>
+      <tr><th scope="row">ApiGateway, RateLimiter, AuthService, VaultService</th><td>HTTPS boundary, admission control, authentication, and secret storage.</td></tr>
+      <tr><th scope="row">OrchestratorService, RequestValidator</th><td>Validate and accept work without calling a provider on the request path.</td></tr>
+      <tr><th scope="row">DeviceRegistryService, TokenCipher, StatusStoreService</th><td>Registry rules, token encryption, and status aggregation.</td></tr>
+      <tr><th scope="row">DispatchWorker, ProviderRouter, RetryPolicy, BackoffPolicy, CircuitBreaker</th><td>Claim, route, send, and recover from provider failure.</td></tr>
+      <tr><th scope="row">CampaignExpansionWorker, AudienceReader, PrivacyWorker</th><td>Resumable fan-out and durable subject erasure.</td></tr>
+      <tr><th scope="row">PostgresUnitOfWork, PostgresJobQueue, Postgres stores</th><td>Transactional persistence for the modular monolith.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="patterns">
+  <h2>Design patterns</h2>
+  <article>
+    <h3>Facade · NotificationOrchestrator and ApiGateway</h3>
+    <p>Callers use one orchestration contract for send, status, events, provisioning, and erasure. The gateway hides authentication and routing. This keeps I1–I3 stable while acceptance, registry, and privacy remain separate internals.</p>
+  </article>
+  <article>
+    <h3>Adapter · provider adapters and native bridges</h3>
+    <p>FcmAdapter and ApnsAdapter translate provider protocols into IPushProvider. AndroidPushBridge and IosPushBridge translate native token and notification APIs into NativePushBridge. The dispatch workflow and the shared SDK flow do not depend on those external APIs.</p>
+  </article>
+  <article>
+    <h3>Strategy and registry · IPushProvider, TargetSelector, RangePartitioner, FailurePolicy</h3>
+    <p>Each varying algorithm is an interface or abstract type. ProviderRouter registers strategies by platform, so a new provider is added by implementing IPushProvider and registering it. Target selection and range splitting follow the same rule for user, installation, list, topic, and tag sends.</p>
+  </article>
+  <article>
+    <h3>Template Method · abstract SDK and abstract provider adapter</h3>
+    <p>The invariant steps stay in the abstract class: consent and registration on the device; credential fetch, size limits, and outcome mapping on the server. Platform subclasses supply only the native or provider-specific steps. That supports the thin-SDK decision and the three-person-day extension target.</p>
+  </article>
+  <article>
+    <h3>Repository · module stores</h3>
+    <p>Services depend on InstallationStore, StatusStore collaborators, CredentialStore, and IdempotencyStore rather than on SQL. PostgreSQL classes realize those stores. The domain objects stay independent of table layout, and tests can substitute in-memory stores.</p>
+  </article>
+  <article>
+    <h3>Command · Job hierarchy</h3>
+    <p>Dispatch, expansion, and erasure are durable commands with a common lease lifecycle. Workers execute a claimed job and acknowledge it only after the outcome transaction. The unique dispatch key makes replay safe after a crash.</p>
+  </article>
+  <article>
+    <h3>Observer · native callbacks and open handling</h3>
+    <p>The SDK observes token refresh and notification receipt from the operating system, then reports normalized events. The host registers an open handler. Deep-link validation stays in the host app.</p>
+  </article>
+  <article>
+    <h3>Circuit Breaker · per-provider breaker</h3>
+    <p>RetryPolicy owns one CircuitBreaker per provider. Sustained failures open the breaker; limited probes test recovery. This matches the Phase 0 reliability risk without putting provider policy inside DispatchWorker.</p>
+  </article>
+  <article>
+    <h3>Unit of Work · acceptance and checkpoints</h3>
+    <p>UnitOfWork commits the notification, idempotency record, status row, and first job together. Campaign expansion uses the same boundary to insert a range of dispatch jobs and advance the checkpoint. A crash cannot leave an accepted message without work.</p>
+  </article>
+</section>
+
+<section id="decisions">
+  <h2>Important design decisions</h2>
+  <article id="dd-01">
+    <h3>DD-01 · Keep the Phase 1 module boundaries as packages</h3>
+    <p><strong>Decision.</strong> Classes belong to client, api, identity, orchestration, registry, dispatch, provider, campaign, privacy, or persistence. Cross-package collaboration uses the Phase 1 interfaces.</p>
+    <p><strong>Reason.</strong> The approved architecture already assigned those responsibilities. Repeating them as packages keeps the class model traceable to I4–I12 and prevents a single service class from owning registry, queue, and provider rules.</p>
+  </article>
+  <article id="dd-02">
+    <h3>DD-02 · Separate domain entities from application services</h3>
+    <p><strong>Decision.</strong> Installation, Notification, Job, and related entities hold state and local invariants. Services orchestrate use cases and depend on interfaces.</p>
+    <p><strong>Reason.</strong> Token revision checks, consent permits, lease matching, and payload fingerprints are domain rules. Putting them on entities keeps workers and the orchestrator from reimplementing those checks.</p>
+  </article>
+  <article id="dd-03">
+    <h3>DD-03 · Accept synchronously and dispatch through durable jobs</h3>
+    <p><strong>Decision.</strong> OrchestratorService returns Acceptance only after UnitOfWork commits. Direct sends enqueue DispatchJob instances. Campaigns enqueue ExpansionJob. Providers are never called on the HTTP path.</p>
+    <p><strong>Reason.</strong> ADR-002 and QA1 require a fast 202 and independent worker scaling. The class split makes that runtime split visible.</p>
+  </article>
+  <article id="dd-04">
+    <h3>DD-04 · Model selectors and jobs as closed hierarchies</h3>
+    <p><strong>Decision.</strong> TargetSelector and Job are abstract. Each supported selector or work type is a concrete subclass with only the fields it needs.</p>
+    <p><strong>Reason.</strong> A single selector record with optional fields would hide invalid combinations. The hierarchy matches B04, B10, and B12 and keeps expansion logic out of the acceptance request.</p>
+  </article>
+  <article id="dd-05">
+    <h3>DD-05 · Recheck eligibility at dispatch, not only at acceptance</h3>
+    <p><strong>Decision.</strong> DeviceRegistry.checkEligibility is called during expansion and again by DispatchWorker immediately before IPushProvider.send.</p>
+    <p><strong>Reason.</strong> ADR-009 and AC7 require an opt-out to stop new sends within 60 seconds. A frozen campaign audience must not override a later denial, erasure, or invalid token.</p>
+  </article>
+  <article id="dd-06">
+    <h3>DD-06 · Version tokens and keep ciphertext in the registry</h3>
+    <p><strong>Decision.</strong> Installation owns DeviceToken revisions. Invalidation names a revision. TokenCipher encrypts and decrypts at the registry boundary.</p>
+    <p><strong>Reason.</strong> AC1 and AC5 require refresh without duplicate installations, and a late provider rejection must not retire a newer token. QA5 requires encryption at rest.</p>
+  </article>
+  <article id="dd-07">
+    <h3>DD-07 · Normalize provider results before retry decisions</h3>
+    <p><strong>Decision.</strong> Adapters return ProviderOutcome. FailurePolicy consumes that outcome and never parses FCM or APNs payloads.</p>
+    <p><strong>Reason.</strong> ADR-003 and QA3 require zero dispatcher changes when a provider is added. Ambiguous outcomes stay distinct from known temporary failures so duplicate-acceptance tests remain honest.</p>
+  </article>
+  <article id="dd-08">
+    <h3>DD-08 · Keep the SDK thin and platform-specific only at the edges</h3>
+    <p><strong>Decision.</strong> Shared SDK behavior lives in AbstractPushNotificationSdk. Native differences stay in the platform SDK subclass and bridge. The host owns deep-link validation.</p>
+    <p><strong>Reason.</strong> ADR-006 and QA4 limit SDK size and cold-start cost. Retry, routing, and status policy remain server classes so Android and iOS cannot drift.</p>
+  </article>
+  <article id="dd-09">
+    <h3>DD-09 · Persist the queue in PostgreSQL behind queue interfaces</h3>
+    <p><strong>Decision.</strong> PostgresJobQueue realizes JobProducer, JobConsumer, and JobMaintenance. PostgresUnitOfWork joins that queue to acceptance and status writes.</p>
+    <p><strong>Reason.</strong> ADR-007 avoids a second broker for the first increment. The interfaces still allow a later broker if load tests force that change.</p>
+  </article>
+  <article id="dd-10">
+    <h3>DD-10 · Make erasure a durable job, not a synchronous delete</h3>
+    <p><strong>Decision.</strong> requestErasure creates ErasureRequest and ErasureJob. PrivacyWorker erases registry, queue, status, and dead-letter copies and leaves only anonymized aggregates.</p>
+    <p><strong>Reason.</strong> AC7 and QA5 give a 24-hour deadline and require retries, in-flight expansion, and restore to stay consistent. A request-path delete cannot cover those copies safely.</p>
+  </article>
+</section>
+
+<section id="traceability">
+  <h2>Traceability</h2>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Source</th><th scope="col">Class-design response</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">B01–B03, F1, AC1</th><td>PushNotificationSdk, PermissionController, TokenLifecycle, RegistrationClient, DeviceRegistry, Installation, DeviceToken</td></tr>
+      <tr><th scope="row">B04–B05, F2, AC2</th><td>ApiGateway, Authenticator, OrchestratorService, IdempotencyRecord, DispatchJob, IPushProvider</td></tr>
+      <tr><th scope="row">B06–B07, F6, AC3</th><td>AuthContext, ApiCredential, SecretsVault, ServerRole, SecretKind</td></tr>
+      <tr><th scope="row">B08, F3, AC4</th><td>StatusStore, TargetOutcome, StatusView, ClientEvent</td></tr>
+      <tr><th scope="row">B09, F4, AC5</th><td>DispatchWorker, FailurePolicy, RetryPolicy, CircuitBreaker, DeadLetterRecord, token revision invalidation</td></tr>
+      <tr><th scope="row">B10, F7, AC6</th><td>TargetSelector hierarchy, CampaignProgress, ExpansionJob, CampaignExpansionWorker, RangePartitioner</td></tr>
+      <tr><th scope="row">B11, F8, AC7</th><td>ConsentRecord, ConsentChange, Eligibility, ErasureRequest, PrivacyWorker, JobMaintenance</td></tr>
+      <tr><th scope="row">B12–B14, AC8</th><td>TagSelector, TagAssignment, NotificationPayload image and deep link, EventKind OPEN and ACTION</td></tr>
+      <tr><th scope="row">B15, F9, AC9, QA3</th><td>IPushProvider, ProviderRouter, AbstractPushProviderAdapter, FakePushProvider</td></tr>
+      <tr><th scope="row">QA1, ADR-001, ADR-008</th><td>Checkpointed ExpansionJob ranges, unique dispatch keys, separate worker classes</td></tr>
+      <tr><th scope="row">QA2, ADR-004, ADR-007</th><td>Job leases, UnitOfWork, ambiguous provider outcomes, dead-letter records</td></tr>
+      <tr><th scope="row">QA4, ADR-002, ADR-006</th><td>Urgent versus bulk Priority, thin SDK initialized by the host</td></tr>
+      <tr><th scope="row">QA5, ADR-005, ADR-009</th><td>App-scoped AuthContext, vault roles, encrypted tokens, dispatch-time eligibility, durable erasure</td></tr>
+      <tr><th scope="row">B16–B20</th><td>Not modeled. Scheduling, templates, dashboard, quiet hours, and excluded channels remain deferred.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ol>
+    <li><a href="../phase-0/requirements.pdf">Phase 0 requirements report</a></li>
+    <li><a href="../phase-1/index.html">Phase 1 architecture report</a></li>
+    <li><a href="https://www.omg.org/spec/UML/2.5.1/PDF">OMG UML 2.5.1</a></li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-202-accepted">RFC 9110 §15.3.3 · 202 Accepted</a></li>
+  </ol>
+</section>
+</main>
+</body>
+</html>
