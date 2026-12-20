@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1807 1166" width="1807" height="1166" role="img" aria-label="Diagram 5 | Client SDK Contract (Kotlin / Swift)">
+  <title>Diagram 5 | Client SDK Contract (Kotlin / Swift)</title>
+  <defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="arrow-triangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="diamond-filled" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#3f3f46" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+  <marker id="diamond-hollow" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+</defs>
+  <rect x="0" y="0" width="1807" height="1166" fill="#ffffff"/>
+  <text x="903.5" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#18181b">Diagram 5 | Client SDK Contract (Kotlin / Swift)</text>
+  <text x="903.5" y="53" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52525b">Thin native mobile SDK facade, host app callbacks, permission gate, and event reporting (ADR-006, QA4)</text>
+  
+  <g class="uml-edges">
+  <path d="M 402.0 628.5 L 470.0 628.5" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-start="url(#diamond-filled)"/>
+  <path d="M 280.0 578.0 L 280.0 453.0 L 1365.0 453.0 L 1365.0 579.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-triangle)"/>
+  <path d="M 280.0 679.0 L 280.0 1018.0 L 1618.0 1018.0 L 1618.0 948.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-triangle)"/>
+  <path d="M 578.6 503.0 L 578.6 473.0 L 573.5 473.0 L 573.5 405.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-start="url(#diamond-filled)"/>
+  <path d="M 714.4 503.0 L 714.4 486.0 L 774.0 486.0 L 774.0 405.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-start="url(#diamond-hollow)"/>
+  <path d="M 1013.0 628.5 L 1081.0 628.5" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 546.0 754.0 L 546.0 778.0 L 201.5 778.0 L 201.5 871.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 654.6 754.0 L 654.6 794.0 L 520.5 794.0 L 520.5 871.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 774.1 754.0 L 774.1 806.0 L 941.5 806.0 L 941.5 834.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 893.5 754.0 L 893.5 794.0 L 1337.0 794.0 L 1337.0 871.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 969.6 754.0 L 969.6 778.0 L 1582.3 778.0 L 1582.3 879.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1199.0 913.0 L 1175.0 913.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1425.3 871.0 L 1425.3 765.0 L 1783.0 765.0 L 1783.0 347.5 L 1322.0 347.5" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 1182.0 268.0 L 1182.0 226.0 L 904.0 226.0 L 904.0 189.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1262.0 268.0 L 1262.0 243.0 L 1138.0 243.0 L 1138.0 189.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 70.0 913.0 L 24.0 913.0 L 24.0 139.0 L 585.0 139.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 1223.0 579.0 L 1223.0 469.0 L 990.5 469.0 L 990.5 420.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  </g>
+  <g class="uml-nodes">
+  <g id="PermissionStatus" class="uml-node">
+  <rect x="585" y="82" width="170" height="114" fill="#fefce8" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="670" y="96" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;enumeration&gt;&gt;</text>
+  <text x="670" y="112" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">PermissionStatus</text>
+  <line x1="585" y1="122" x2="755" y2="122" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="595" y="139" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">GRANTED</text>
+  <text x="595" y="154" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">DENIED</text>
+  <text x="595" y="169" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">NOT_DETERMINED</text>
+  <text x="595" y="184" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">PROVISIONAL</text>
+</g>
+  <g id="ClientEventType" class="uml-node">
+  <rect x="819" y="90" width="170" height="99" fill="#fefce8" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="904" y="104" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;enumeration&gt;&gt;</text>
+  <text x="904" y="120" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ClientEventType</text>
+  <line x1="819" y1="130" x2="989" y2="130" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="829" y="147" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">RECEIVED</text>
+  <text x="829" y="162" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">OPENED</text>
+  <text x="829" y="177" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">ACTION_CLICKED</text>
+</g>
+  <g id="AppLifecycleState" class="uml-node">
+  <rect x="1053" y="90" width="170" height="99" fill="#fefce8" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1138" y="104" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;enumeration&gt;&gt;</text>
+  <text x="1138" y="120" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">AppLifecycleState</text>
+  <line x1="1053" y1="130" x2="1223" y2="130" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1063" y="147" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">FOREGROUND</text>
+  <text x="1063" y="162" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">BACKGROUND</text>
+  <text x="1063" y="177" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">TERMINATED</text>
+</g>
+  <g id="SdkConfig" class="uml-node">
+  <rect x="486" y="291" width="175" height="114" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="573.5" y="305" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="573.5" y="321" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">SdkConfig</text>
+  <line x1="486" y1="331" x2="661" y2="331" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="496" y="348" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String registrationKey</text>
+  <text x="496" y="363" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String apiBaseUrl</text>
+  <text x="496" y="378" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+int maxBufferedEvents</text>
+  <text x="496" y="393" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+long initTimeoutMs</text>
+</g>
+  <g id="DeviceSession" class="uml-node">
+  <rect x="689" y="291" width="170" height="114" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="774" y="305" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="774" y="321" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DeviceSession</text>
+  <line x1="689" y1="331" x2="859" y2="331" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="699" y="348" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String subjectId</text>
+  <text x="699" y="363" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String clientToken</text>
+  <text x="699" y="378" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID installationId</text>
+  <text x="699" y="393" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+Instant expiresAt</text>
+</g>
+  <g id="NotificationPayloadView" class="uml-node">
+  <rect x="887" y="276" width="207" height="144" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="990.5" y="290" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="990.5" y="306" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">NotificationPayloadView</text>
+  <line x1="887" y1="316" x2="1094" y2="316" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="897" y="333" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID messageId</text>
+  <text x="897" y="348" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String title</text>
+  <text x="897" y="363" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String body</text>
+  <text x="897" y="378" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String imageUrl</text>
+  <text x="897" y="393" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String deepLink</text>
+  <text x="897" y="408" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+List&lt;ActionButton&gt; actions</text>
+</g>
+  <g id="PlatformEvent" class="uml-node">
+  <rect x="1122" y="268" width="200" height="159" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1222" y="282" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="1222" y="298" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">PlatformEvent</text>
+  <line x1="1122" y1="308" x2="1322" y2="308" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1132" y="325" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID eventId</text>
+  <text x="1132" y="340" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID installationId</text>
+  <text x="1132" y="355" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID messageId</text>
+  <text x="1132" y="370" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+ClientEventType eventType</text>
+  <text x="1132" y="385" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String actionId</text>
+  <text x="1132" y="400" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+AppLifecycleState appState</text>
+  <text x="1132" y="415" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+Instant occurredAt</text>
+</g>
+  <g id="HostApp" class="uml-node">
+  <rect x="158" y="578" width="244" height="101" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="280" y="597" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">HostApp</text>
+  <line x1="158" y1="606" x2="402" y2="606" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="168" y="623" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-PushClientSdk sdk</text>
+  <line x1="158" y1="635" x2="402" y2="635" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="168" y="652" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+onAppStart() void</text>
+  <text x="168" y="667" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+navigateTo(deepLink: String) void</text>
+</g>
+  <g id="PushClientSdk" class="uml-node">
+  <rect x="470" y="503" width="543" height="251" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="741.5" y="522" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">PushClientSdk</text>
+  <line x1="470" y1="531" x2="1013" y2="531" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="480" y="548" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-SdkConfig config</text>
+  <text x="480" y="563" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IPermissionHandler permissionHandler</text>
+  <text x="480" y="578" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-ITokenProvider tokenProvider</text>
+  <text x="480" y="593" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-BaseSdkTransport transport</text>
+  <text x="480" y="608" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IEventReporter eventReporter</text>
+  <text x="480" y="623" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IDeepLinkValidator deepLinkValidator</text>
+  <text x="480" y="638" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-INotificationCallback callback</text>
+  <line x1="470" y1="650" x2="1013" y2="650" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="480" y="667" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+initializeAsync(config: SdkConfig, session: DeviceSession) void</text>
+  <text x="480" y="682" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+requestPermissionAndRegister() PermissionStatus</text>
+  <text x="480" y="697" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+updateSession(session: DeviceSession) void</text>
+  <text x="480" y="712" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+setTopicConsent(topic: String, optedIn: bool) void</text>
+  <text x="480" y="727" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+handleIncomingPush(view: NotificationPayloadView, state: AppLifecycleState) void</text>
+  <text x="480" y="742" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+handleUserAction(view: NotificationPayloadView, actionId: String) void</text>
+</g>
+  <g id="INotificationCallback" class="uml-node">
+  <rect x="1081" y="579" width="568" height="99" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1365" y="593" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="1365" y="609" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">INotificationCallback</text>
+  <line x1="1081" y1="619" x2="1649" y2="619" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1091" y="636" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+onNotificationReceived(view: NotificationPayloadView, state: AppLifecycleState) void</text>
+  <text x="1091" y="651" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+onNotificationOpened(view: NotificationPayloadView, actionId: String) void</text>
+  <text x="1091" y="666" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+onPermissionChanged(status: PermissionStatus) void</text>
+</g>
+  <g id="IPermissionHandler" class="uml-node">
+  <rect x="70" y="871" width="263" height="84" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="201.5" y="885" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="201.5" y="901" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IPermissionHandler</text>
+  <line x1="70" y1="911" x2="333" y2="911" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="80" y="928" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+currentStatus() PermissionStatus</text>
+  <text x="80" y="943" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+requestPermission() PermissionStatus</text>
+</g>
+  <g id="ITokenProvider" class="uml-node">
+  <rect x="357" y="871" width="327" height="84" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="520.5" y="885" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="520.5" y="901" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ITokenProvider</text>
+  <line x1="357" y1="911" x2="684" y2="911" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="367" y="928" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+fetchCurrentToken() String</text>
+  <text x="367" y="943" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+onTokenRefreshed(listener: TokenListener) void</text>
+</g>
+  <g id="BaseSdkTransport" class="uml-node">
+  <rect x="708" y="834" width="467" height="158" fill="#eff6ff" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="941.5" y="848" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;abstract&gt;&gt;</text>
+  <text x="941.5" y="864" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="#18181b">BaseSdkTransport</text>
+  <line x1="708" y1="874" x2="1175" y2="874" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="718" y="891" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#String baseUrl</text>
+  <text x="718" y="906" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#DeviceSession session</text>
+  <line x1="708" y1="918" x2="1175" y2="918" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="718" y="935" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+registerToken(token: String, platform: PlatformType) UUID</text>
+  <text x="718" y="950" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+sendConsent(topic: String, optedIn: bool) void</text>
+  <text x="718" y="965" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+postEvent(event: PlatformEvent) void</text>
+  <text x="718" y="980" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" font-style="italic" fill="#18181b">#executeHttps(method: String, path: String, body: String) HttpResult</text>
+</g>
+  <g id="IEventReporter" class="uml-node">
+  <rect x="1199" y="871" width="276" height="84" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1337" y="885" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="1337" y="901" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IEventReporter</text>
+  <line x1="1199" y1="911" x2="1475" y2="911" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1209" y="928" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+reportEvent(event: PlatformEvent) void</text>
+  <text x="1209" y="943" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+flushPending() void</text>
+</g>
+  <g id="IDeepLinkValidator" class="uml-node">
+  <rect x="1499" y="879" width="238" height="69" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1618" y="893" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="1618" y="909" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IDeepLinkValidator</text>
+  <line x1="1499" y1="919" x2="1737" y2="919" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1509" y="936" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isAllowed(deepLink: String) bool</text>
+</g>
+  </g>
+  <g class="uml-labels">
+  <text x="436" y="622.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">embeds</text>
+  <text x="782.5" y="447" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">handles</text>
+  <text x="949" y="1012" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">validates links</text>
+  <text x="1047" y="622.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">notifies</text>
+  <text x="857.79" y="800" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I2 HTTPS</text>
+  <text x="1761" y="628.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">sends</text>
+  <text x="52" y="628.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">returns</text>
+  <text x="1106.75" y="463" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">delivers</text>
+  </g>
+  <g class="legend">
+    <rect x="559" y="1046" width="690" height="96" fill="#ffffff" stroke="#71717a" stroke-width="1"/>
+    <rect x="559" y="1046" width="690" height="22" fill="#ededed" stroke="#71717a" stroke-width="1"/>
+    <text x="571" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#18181b">UML 2.5.1 Notation Legend</text>
+    <line x1="575" y1="1082" x2="617" y2="1082" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-open)"/>
+    <text x="625" y="1086" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Dependency (..&gt;)</text>
+    <line x1="805" y1="1082" x2="847" y2="1082" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-triangle)"/>
+    <text x="855" y="1086" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Realization (..|&gt;)</text>
+    <line x1="1035" y1="1082" x2="1077" y2="1082" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-triangle)"/>
+    <text x="1085" y="1086" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Inheritance (&lt;|--)</text>
+    <line x1="575" y1="1104" x2="617" y2="1104" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-open)"/>
+    <text x="625" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Association (--&gt;)</text>
+    <line x1="805" y1="1104" x2="847" y2="1104" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-filled)" />
+    <text x="855" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Composition (*--)</text>
+    <line x1="1035" y1="1104" x2="1077" y2="1104" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-hollow)" />
+    <text x="1085" y="1108" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Aggregation (o--)</text>
+    <rect x="575" y="1119" width="16" height="12" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1"/>
+    <text x="597" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Interface</text>
+    <rect x="665" y="1119" width="16" height="12" fill="#eff6ff" stroke="#3f3f46" stroke-width="1"/>
+    <text x="687" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Abstract</text>
+    <rect x="755" y="1119" width="16" height="12" fill="#fefce8" stroke="#3f3f46" stroke-width="1"/>
+    <text x="777" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Enumeration</text>
+    <rect x="865" y="1119" width="16" height="12" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1"/>
+    <text x="887" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Value Object</text>
+    <rect x="975" y="1119" width="16" height="12" fill="#f8fafc" stroke="#3f3f46" stroke-width="1"/>
+    <text x="997" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Class / Service</text>
+    <rect x="1095" y="1119" width="16" height="12" fill="#ffffff" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="1117" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">External</text>
+  </g>
+</svg>

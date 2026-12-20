@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "render:components": "node ../docs/phase-1/render-components.mjs"
+    "render:components": "node ../docs/phase-1/render-components.mjs",
+    "render:classes": "node ../docs/phase-2/render-class-diagrams.mjs"
   },
   "dependencies": {
     "@mantine/core": "^9.8.3",
