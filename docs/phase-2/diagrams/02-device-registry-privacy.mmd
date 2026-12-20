@@ -5,7 +5,6 @@ classDiagram
     <<enumeration>>
     ANDROID
     IOS
-    WEB_PUSH
   }
 
   class ConsentState {
@@ -17,6 +16,7 @@ classDiagram
 
   class AudienceSelectorKind {
     <<enumeration>>
+    USER
     SINGLE_INSTALLATION
     EXPLICIT_LIST
     TOPIC
@@ -65,6 +65,12 @@ classDiagram
     #long revision
     +getKind()* AudienceSelectorKind
     +validate()* bool
+  }
+
+  class UserSelector {
+    -SubjectId subjectId
+    +getKind() AudienceSelectorKind
+    +validate() bool
   }
 
   class SingleInstallationSelector {
@@ -192,6 +198,7 @@ classDiagram
     +verifyBackupExpiry(job: ErasureJob, oldestRecoveryPoint: Instant) bool
   }
 
+  AudienceSelector <|-- UserSelector
   AudienceSelector <|-- SingleInstallationSelector
   AudienceSelector <|-- ExplicitListSelector
   AudienceSelector <|-- TopicSelector

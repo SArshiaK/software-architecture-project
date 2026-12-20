@@ -19,9 +19,8 @@ import {
   IconTopologyStar3,
 } from "@tabler/icons-react";
 import { type Room } from "./data";
-import { type ClassDiagramId } from "./diagram/classDiagramSources";
 import { CanvasScene } from "./scenes/CanvasScene";
-import { ClassDiagramsScene } from "./scenes/ClassDiagramsScene";
+import { ClassScene } from "./scenes/ClassScene";
 import { CompareScene } from "./scenes/CompareScene";
 import { DecisionsScene } from "./scenes/DecisionsScene";
 import { MermaidScene } from "./scenes/MermaidScene";
@@ -37,7 +36,7 @@ const rooms: RoomEntry[] = [
   { id: "compare", label: "Architecture options", detail: "Trade-offs", icon: IconGitCompare, phase: 1 },
   { id: "parts", label: "Components", detail: "Component responsibilities", icon: IconTopologyStar3, phase: 1 },
   { id: "decisions", label: "Decisions", detail: "Architecture decision records", icon: IconListDetails, phase: 1 },
-  { id: "classes", label: "Class diagrams", detail: "UML views and Mermaid", icon: IconHierarchy2, phase: 2 },
+  { id: "classes", label: "Class diagrams", detail: "Click a component to inspect", icon: IconHierarchy2, phase: 2 },
   { id: "patterns", label: "Patterns & OOD", detail: "Design patterns and traceability", icon: IconPuzzle, phase: 2 },
 ];
 
@@ -48,7 +47,7 @@ export default function App() {
   const [stageId, setStageId] = useState("");
   const [partId, setPartId] = useState("host");
   const [decisionIndex, setDecisionIndex] = useState(0);
-  const [classDiagramId, setClassDiagramId] = useState<ClassDiagramId>("overview");
+  const [classId, setClassId] = useState("");
   const current = rooms.find((item) => item.id === room) ?? rooms[0];
   const phase1Rooms = rooms.filter((item) => item.phase === 1);
   const phase2Rooms = rooms.filter((item) => item.phase === 2);
@@ -152,7 +151,15 @@ export default function App() {
           <DecisionsScene index={decisionIndex} onIndex={setDecisionIndex} />
         ) : null}
         {room === "classes" ? (
-          <ClassDiagramsScene activeId={classDiagramId} onSelect={setClassDiagramId} />
+          <ClassScene
+            activeId={classId}
+            onSelect={(id) => {
+              setClassId(id);
+              if (id) {
+                close();
+              }
+            }}
+          />
         ) : null}
         {room === "patterns" ? <PatternsScene /> : null}
       </AppShell.Main>

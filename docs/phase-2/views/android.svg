@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 1095" width="1420" height="1095" role="img" aria-label="FCM Adapter | class view">
+  <title>FCM Adapter | class view</title>
+  <defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="arrow-triangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="diamond-filled" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#3f3f46" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+  <marker id="diamond-hollow" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+</defs>
+  <rect x="0" y="0" width="1420" height="1095" fill="#ffffff"/>
+  <text x="710" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#18181b">FCM Adapter | class view</text>
+  <text x="710" y="53" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52525b">Android adapter: OAuth 2.0 to FCM HTTP v1, payload conversion, and outcome mapping</text>
+  
+  <g class="uml-edges">
+  <path d="M 710.0 234.0 L 710.0 277.0 L 516.5 277.0 L 516.5 320.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-triangle)"/>
+  <path d="M 823.0 406.5 L 859.0 406.5" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-triangle)"/>
+  <path d="M 516.5 493.0 L 516.5 558.5 L 369.0 558.5 L 369.0 624.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1035.0 456.0 L 1035.0 517.5 L 789.0 517.5 L 789.0 579.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 1035.0 456.0 L 1035.0 525.5 L 1238.5 525.5 L 1238.5 595.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 516.5 493.0 L 516.5 555.0 L 1018.5 555.0 L 1018.5 617.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 710.0 234.0 L 710.0 256.0 L 1384.0 256.0 L 1384.0 832.0 L 710.5 832.0 L 710.5 854.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  </g>
+  <g class="uml-nodes">
+  <g id="FcmAdapter" class="uml-node">
+  <rect x="407" y="88" width="606" height="146" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="710" y="107" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">FcmAdapter</text>
+  <line x1="407" y1="116" x2="1013" y2="116" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="417" y="133" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-OAuthTokenCache oauthCache</text>
+  <line x1="407" y1="145" x2="1013" y2="145" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="417" y="162" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getProviderType() ProviderType</text>
+  <text x="417" y="177" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+maxPayloadBytes() int</text>
+  <text x="417" y="192" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#fetchCredentials(appId: AppId) SecretValue</text>
+  <text x="417" y="207" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#serializeAndDispatch(message: NotificationMessage, creds: SecretValue) RawProviderResponse</text>
+  <text x="417" y="222" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#normalizeResponse(raw: RawProviderResponse) DeliveryOutcome</text>
+</g>
+  <g id="BasePushAdapter" class="uml-node">
+  <rect x="210" y="320" width="613" height="173" fill="#eff6ff" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="516.5" y="334" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;abstract&gt;&gt;</text>
+  <text x="516.5" y="350" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="#18181b">BasePushAdapter</text>
+  <line x1="210" y1="360" x2="823" y2="360" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="220" y="377" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#ISecretsVault vault</text>
+  <text x="220" y="392" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#ProviderType providerType</text>
+  <line x1="210" y1="404" x2="823" y2="404" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="220" y="421" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+send(message: NotificationMessage) DeliveryOutcome</text>
+  <text x="220" y="436" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#validatePayload(message: NotificationMessage) void</text>
+  <text x="220" y="451" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" font-style="italic" fill="#18181b">#fetchCredentials(appId: AppId) SecretValue</text>
+  <text x="220" y="466" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" font-style="italic" fill="#18181b">#serializeAndDispatch(message: NotificationMessage, creds: SecretValue) RawProviderResponse</text>
+  <text x="220" y="481" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" font-style="italic" fill="#18181b">#normalizeResponse(raw: RawProviderResponse) DeliveryOutcome</text>
+</g>
+  <g id="IPushProvider" class="uml-node">
+  <rect x="859" y="357" width="352" height="99" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1035" y="371" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="1035" y="387" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IPushProvider</text>
+  <line x1="859" y1="397" x2="1211" y2="397" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="869" y="414" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getProviderType() ProviderType</text>
+  <text x="869" y="429" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+send(message: NotificationMessage) DeliveryOutcome</text>
+  <text x="869" y="444" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+maxPayloadBytes() int</text>
+</g>
+  <g id="ISecretsVault" class="uml-node">
+  <rect x="88" y="624" width="562" height="99" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="369" y="638" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="369" y="654" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ISecretsVault</text>
+  <line x1="88" y1="664" x2="650" y2="664" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="98" y="681" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getSecret(role: RolePrincipal, appId: AppId, key: String) SecretValue</text>
+  <text x="98" y="696" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+putProviderCredential(appId: AppId, provider: ProviderType, secret: ByteArray) void</text>
+  <text x="98" y="711" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getSigningMaterial(appId: AppId) ByteArray</text>
+</g>
+  <g id="NotificationMessage" class="uml-node">
+  <rect x="686" y="579" width="206" height="189" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="789" y="593" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="789" y="609" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">NotificationMessage</text>
+  <line x1="686" y1="619" x2="892" y2="619" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="696" y="636" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID messageId</text>
+  <text x="696" y="651" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+AppId appId</text>
+  <text x="696" y="666" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID installationId</text>
+  <text x="696" y="681" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+ProviderType provider</text>
+  <text x="696" y="696" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String token</text>
+  <text x="696" y="711" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+TokenRevision tokenRevision</text>
+  <text x="696" y="726" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+RichPayload payload</text>
+  <text x="696" y="741" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+PayloadPriority priority</text>
+  <text x="696" y="756" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+int ttlSeconds</text>
+</g>
+  <g id="RawProviderResponse" class="uml-node">
+  <rect x="928" y="617" width="181" height="114" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1018.5" y="631" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="1018.5" y="647" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">RawProviderResponse</text>
+  <line x1="928" y1="657" x2="1109" y2="657" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="938" y="674" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+int httpStatus</text>
+  <text x="938" y="689" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String body</text>
+  <text x="938" y="704" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String retryAfterHeader</text>
+  <text x="938" y="719" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+bool timedOut</text>
+</g>
+  <g id="DeliveryOutcome" class="uml-node">
+  <rect x="1145" y="595" width="187" height="158" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1238.5" y="609" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="1238.5" y="625" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DeliveryOutcome</text>
+  <line x1="1145" y1="635" x2="1332" y2="635" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1155" y="652" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+DeliveryOutcomeKind kind</text>
+  <text x="1155" y="667" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String providerMessageId</text>
+  <text x="1155" y="682" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+NormalizedError error</text>
+  <text x="1155" y="697" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+Instant observedAt</text>
+  <line x1="1145" y1="709" x2="1332" y2="709" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1155" y="726" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isSuccess() bool</text>
+  <text x="1155" y="741" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+shouldRetireToken() bool</text>
+</g>
+  <g id="FCM" class="uml-node">
+  <rect x="613" y="854" width="195" height="69" fill="#ffffff" stroke="#3f3f46" stroke-width="1.2" stroke-dasharray="6 3"/>
+  <text x="710.5" y="868" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;external&gt;&gt;</text>
+  <text x="710.5" y="884" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">FCM</text>
+  <line x1="613" y1="894" x2="808" y2="894" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="710.5" y="911" text-anchor="middle" font-family="Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52525b">HTTP v1 / OAuth 2.0</text>
+</g>
+  </g>
+  <g class="uml-labels">
+  <text x="442.75" y="552.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I12</text>
+  <text x="912" y="511.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">accepts</text>
+  <text x="1136.75" y="519.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">returns</text>
+  <text x="767.5" y="549" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">normalizes</text>
+  <text x="1384" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I13 / HTTP v1</text>
+  </g>
+  <g class="legend">
+    <rect x="365" y="975" width="690" height="96" fill="#ffffff" stroke="#71717a" stroke-width="1"/>
+    <rect x="365" y="975" width="690" height="22" fill="#ededed" stroke="#71717a" stroke-width="1"/>
+    <text x="377" y="990" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#18181b">UML 2.5.1 Notation Legend</text>
+    <line x1="381" y1="1011" x2="423" y2="1011" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-open)"/>
+    <text x="431" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Dependency (..&gt;)</text>
+    <line x1="611" y1="1011" x2="653" y2="1011" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-triangle)"/>
+    <text x="661" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Realization (..|&gt;)</text>
+    <line x1="841" y1="1011" x2="883" y2="1011" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-triangle)"/>
+    <text x="891" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Inheritance (&lt;|--)</text>
+    <line x1="381" y1="1033" x2="423" y2="1033" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-open)"/>
+    <text x="431" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Association (--&gt;)</text>
+    <line x1="611" y1="1033" x2="653" y2="1033" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-filled)" />
+    <text x="661" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Composition (*--)</text>
+    <line x1="841" y1="1033" x2="883" y2="1033" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-hollow)" />
+    <text x="891" y="1037" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Aggregation (o--)</text>
+    <rect x="381" y="1048" width="16" height="12" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1"/>
+    <text x="403" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Interface</text>
+    <rect x="471" y="1048" width="16" height="12" fill="#eff6ff" stroke="#3f3f46" stroke-width="1"/>
+    <text x="493" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Abstract</text>
+    <rect x="561" y="1048" width="16" height="12" fill="#fefce8" stroke="#3f3f46" stroke-width="1"/>
+    <text x="583" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Enumeration</text>
+    <rect x="671" y="1048" width="16" height="12" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1"/>
+    <text x="693" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Value Object</text>
+    <rect x="781" y="1048" width="16" height="12" fill="#f8fafc" stroke="#3f3f46" stroke-width="1"/>
+    <text x="803" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Class / Service</text>
+    <rect x="901" y="1048" width="16" height="12" fill="#ffffff" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="923" y="1058" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">External</text>
+  </g>
+</svg>

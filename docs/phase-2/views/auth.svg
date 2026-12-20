@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 994 922" width="994" height="922" role="img" aria-label="Auth | class view">
+  <title>Auth | class view</title>
+  <defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="arrow-triangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="diamond-filled" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#3f3f46" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+  <marker id="diamond-hollow" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+</defs>
+  <rect x="0" y="0" width="994" height="922" fill="#ffffff"/>
+  <text x="497" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#18181b">Auth | class view</text>
+  <text x="497" y="53" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52525b">App-scoped customer API key or short-lived client credential, verified into AuthContext</text>
+  
+  <g class="uml-edges">
+  <path d="M 213.5 613.0 L 213.5 567.0 L 262.0 567.0 L 262.0 521.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-triangle)"/>
+  <path d="M 506.5 613.0 L 506.5 567.0 L 262.0 567.0 L 262.0 521.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-triangle)"/>
+  <path d="M 262.0 333.0 L 262.0 290.0 L 279.0 290.0 L 279.0 247.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 262.0 333.0 L 262.0 279.0 L 485.0 279.0 L 485.0 225.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 262.0 333.0 L 262.0 275.0 L 703.0 275.0 L 703.0 217.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 414.0 427.5 L 378.0 427.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 631.5 477.0 L 631.5 542.0 L 790.0 542.0 L 790.0 607.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  </g>
+  <g class="uml-nodes">
+  <g id="AuthScope" class="uml-node">
+  <rect x="194" y="88" width="170" height="159" fill="#fefce8" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="279" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;enumeration&gt;&gt;</text>
+  <text x="279" y="118" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">AuthScope</text>
+  <line x1="194" y1="128" x2="364" y2="128" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="204" y="145" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">NOTIFICATION_SEND</text>
+  <text x="204" y="160" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">NOTIFICATION_READ</text>
+  <text x="204" y="175" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">DEVICE_REGISTER</text>
+  <text x="204" y="190" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">CONSENT_WRITE</text>
+  <text x="204" y="205" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">EVENT_REPORT</text>
+  <text x="204" y="220" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">APP_PROVISION</text>
+  <text x="204" y="235" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">PRIVACY_ERASE</text>
+</g>
+  <g id="CredentialStatus" class="uml-node">
+  <rect x="400" y="111" width="170" height="114" fill="#fefce8" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="485" y="125" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;enumeration&gt;&gt;</text>
+  <text x="485" y="141" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">CredentialStatus</text>
+  <line x1="400" y1="151" x2="570" y2="151" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="410" y="168" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">ACTIVE</text>
+  <text x="410" y="183" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">ROTATING</text>
+  <text x="410" y="198" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">REVOKED</text>
+  <text x="410" y="213" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">EXPIRED</text>
+</g>
+  <g id="AppId" class="uml-node">
+  <rect x="606" y="119" width="194" height="98" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="703" y="133" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="703" y="149" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">AppId</text>
+  <line x1="606" y1="159" x2="800" y2="159" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="616" y="176" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID value</text>
+  <line x1="606" y1="188" x2="800" y2="188" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="616" y="205" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+equals(other: AppId) bool</text>
+</g>
+  <g id="BaseCredential" class="uml-node">
+  <rect x="146" y="333" width="232" height="188" fill="#eff6ff" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="262" y="347" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;abstract&gt;&gt;</text>
+  <text x="262" y="363" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="#18181b">BaseCredential</text>
+  <line x1="146" y1="373" x2="378" y2="373" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="156" y="390" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#UUID credentialId</text>
+  <text x="156" y="405" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#AppId appId</text>
+  <text x="156" y="420" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#Set&lt;AuthScope&gt; scopes</text>
+  <text x="156" y="435" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#CredentialStatus status</text>
+  <text x="156" y="450" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">#Instant expiresAt</text>
+  <line x1="146" y1="462" x2="378" y2="462" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="156" y="479" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isValidAt(now: Instant) bool</text>
+  <text x="156" y="494" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+hasScope(scope: AuthScope) bool</text>
+  <text x="156" y="509" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" font-style="italic" fill="#18181b">+getCredentialKind() String</text>
+</g>
+  <g id="IAuthService" class="uml-node">
+  <rect x="414" y="378" width="435" height="99" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="631.5" y="392" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="631.5" y="408" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IAuthService</text>
+  <line x1="414" y1="418" x2="849" y2="418" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="424" y="435" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+authenticate(rawToken: String, required: AuthScope) AuthContext</text>
+  <text x="424" y="450" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+rotateApiKey(appId: AppId, overlapSeconds: int) String</text>
+  <text x="424" y="465" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+revokeKey(credentialId: UUID) void</text>
+</g>
+  <g id="ApiKeyCredential" class="uml-node">
+  <rect x="88" y="613" width="251" height="131" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="213.5" y="632" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ApiKeyCredential</text>
+  <line x1="88" y1="641" x2="339" y2="641" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="98" y="658" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-String keyHash</text>
+  <text x="98" y="673" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-Instant rotationOverlapUntil</text>
+  <line x1="88" y1="685" x2="339" y2="685" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="98" y="702" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+matchesHash(hash: String) bool</text>
+  <text x="98" y="717" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isWithinOverlap(now: Instant) bool</text>
+  <text x="98" y="732" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getCredentialKind() String</text>
+</g>
+  <g id="ClientTokenCredential" class="uml-node">
+  <rect x="375" y="613" width="263" height="131" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="506.5" y="632" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ClientTokenCredential</text>
+  <line x1="375" y1="641" x2="638" y2="641" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="385" y="658" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-String subjectId</text>
+  <text x="385" y="673" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-UUID installationId</text>
+  <text x="385" y="688" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-String issuer</text>
+  <line x1="375" y1="700" x2="638" y2="700" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="385" y="717" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isBoundTo(installationId: UUID) bool</text>
+  <text x="385" y="732" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getCredentialKind() String</text>
+</g>
+  <g id="AuthContext" class="uml-node">
+  <rect x="674" y="607" width="232" height="143" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="790" y="621" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="790" y="637" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">AuthContext</text>
+  <line x1="674" y1="647" x2="906" y2="647" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="684" y="664" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+AppId appId</text>
+  <text x="684" y="679" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String subjectId</text>
+  <text x="684" y="694" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID installationId</text>
+  <text x="684" y="709" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+Set&lt;AuthScope&gt; scopes</text>
+  <line x1="674" y1="721" x2="906" y2="721" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="684" y="738" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+hasScope(scope: AuthScope) bool</text>
+</g>
+  </g>
+  <g class="uml-labels">
+  <text x="396" y="421.25" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">verifies</text>
+  <text x="710.75" y="536" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">returns</text>
+  </g>
+  <g class="legend">
+    <rect x="152" y="802" width="690" height="96" fill="#ffffff" stroke="#71717a" stroke-width="1"/>
+    <rect x="152" y="802" width="690" height="22" fill="#ededed" stroke="#71717a" stroke-width="1"/>
+    <text x="164" y="817" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#18181b">UML 2.5.1 Notation Legend</text>
+    <line x1="168" y1="838" x2="210" y2="838" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-open)"/>
+    <text x="218" y="842" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Dependency (..&gt;)</text>
+    <line x1="398" y1="838" x2="440" y2="838" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-triangle)"/>
+    <text x="448" y="842" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Realization (..|&gt;)</text>
+    <line x1="628" y1="838" x2="670" y2="838" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-triangle)"/>
+    <text x="678" y="842" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Inheritance (&lt;|--)</text>
+    <line x1="168" y1="860" x2="210" y2="860" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-open)"/>
+    <text x="218" y="864" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Association (--&gt;)</text>
+    <line x1="398" y1="860" x2="440" y2="860" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-filled)" />
+    <text x="448" y="864" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Composition (*--)</text>
+    <line x1="628" y1="860" x2="670" y2="860" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-hollow)" />
+    <text x="678" y="864" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Aggregation (o--)</text>
+    <rect x="168" y="875" width="16" height="12" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1"/>
+    <text x="190" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Interface</text>
+    <rect x="258" y="875" width="16" height="12" fill="#eff6ff" stroke="#3f3f46" stroke-width="1"/>
+    <text x="280" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Abstract</text>
+    <rect x="348" y="875" width="16" height="12" fill="#fefce8" stroke="#3f3f46" stroke-width="1"/>
+    <text x="370" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Enumeration</text>
+    <rect x="458" y="875" width="16" height="12" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1"/>
+    <text x="480" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Value Object</text>
+    <rect x="568" y="875" width="16" height="12" fill="#f8fafc" stroke="#3f3f46" stroke-width="1"/>
+    <text x="590" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Class / Service</text>
+    <rect x="688" y="875" width="16" height="12" fill="#ffffff" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="710" y="885" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">External</text>
+  </g>
+</svg>

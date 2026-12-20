@@ -624,9 +624,9 @@ const diagrams = [
     rows: [
       {
         items: [
-          { name: "PlatformType", stereo: "enumeration", attrs: ["ANDROID", "IOS", "WEB_PUSH"] },
+          { name: "PlatformType", stereo: "enumeration", attrs: ["ANDROID", "IOS"] },
           { name: "ConsentState", stereo: "enumeration", attrs: ["OPTED_IN", "OPTED_OUT", "UNKNOWN"] },
-          { name: "AudienceSelectorKind", stereo: "enumeration", attrs: ["SINGLE_INSTALLATION", "EXPLICIT_LIST", "TOPIC", "TAG"] },
+          { name: "AudienceSelectorKind", stereo: "enumeration", attrs: ["USER", "SINGLE_INSTALLATION", "EXPLICIT_LIST", "TOPIC", "TAG"] },
           { name: "ErasureStatus", stereo: "enumeration", attrs: ["ACCEPTED", "BLOCKING_WRITES", "PURGING_LIVE", "WAITING_BACKUP_EXPIRY", "COMPLETED", "FAILED"] },
           { name: "SubjectId", stereo: "valueObject", attrs: ["+String opaqueValue"] },
           { name: "AudiencePage", stereo: "valueObject", attrs: ["+List<UUID> installationIds", "+UUID cursor", "+bool hasMore"] },
@@ -645,6 +645,7 @@ const diagrams = [
       },
       {
         items: [
+          { name: "UserSelector", attrs: ["-SubjectId subjectId"], methods: ["+getKind() AudienceSelectorKind", "+validate() bool"] },
           { name: "SingleInstallationSelector", attrs: ["-UUID installationId"], methods: ["+getKind() AudienceSelectorKind", "+validate() bool"] },
           { name: "ExplicitListSelector", attrs: ["-UUID listRefId"], methods: ["+getKind() AudienceSelectorKind", "+validate() bool"] },
           { name: "TopicSelector", attrs: ["-String topicName"], methods: ["+getKind() AudienceSelectorKind", "+validate() bool"] },
@@ -684,10 +685,11 @@ const diagrams = [
       },
     ],
     edges: [
-      { from: "SingleInstallationSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.2, via: (p, c) => [[midX(p.get("SingleInstallationSelector")), rowGapY(c.rows, 1, 0.55)], [midX(p.get("AudienceSelector"), 0.2), rowGapY(c.rows, 1, 0.55)]] },
-      { from: "ExplicitListSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.4, via: (p, c) => [[midX(p.get("ExplicitListSelector")), rowGapY(c.rows, 1, 0.35)], [midX(p.get("AudienceSelector"), 0.4), rowGapY(c.rows, 1, 0.35)]] },
-      { from: "TopicSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.65, via: (p, c) => [[midX(p.get("TopicSelector")), rowGapY(c.rows, 1, 0.55)], [midX(p.get("AudienceSelector"), 0.65), rowGapY(c.rows, 1, 0.55)]] },
-      { from: "TagSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.85, via: (p, c) => [[midX(p.get("TagSelector")), rowGapY(c.rows, 1, 0.75)], [midX(p.get("AudienceSelector"), 0.85), rowGapY(c.rows, 1, 0.75)]] },
+      { from: "UserSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.12, via: (p, c) => [[midX(p.get("UserSelector")), rowGapY(c.rows, 1, 0.55)], [midX(p.get("AudienceSelector"), 0.12), rowGapY(c.rows, 1, 0.55)]] },
+      { from: "SingleInstallationSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.32, via: (p, c) => [[midX(p.get("SingleInstallationSelector")), rowGapY(c.rows, 1, 0.35)], [midX(p.get("AudienceSelector"), 0.32), rowGapY(c.rows, 1, 0.35)]] },
+      { from: "ExplicitListSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.5, via: (p, c) => [[midX(p.get("ExplicitListSelector")), rowGapY(c.rows, 1, 0.55)], [midX(p.get("AudienceSelector"), 0.5), rowGapY(c.rows, 1, 0.55)]] },
+      { from: "TopicSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.68, via: (p, c) => [[midX(p.get("TopicSelector")), rowGapY(c.rows, 1, 0.35)], [midX(p.get("AudienceSelector"), 0.68), rowGapY(c.rows, 1, 0.35)]] },
+      { from: "TagSelector", to: "AudienceSelector", kind: "inheritance", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.88, via: (p, c) => [[midX(p.get("TagSelector")), rowGapY(c.rows, 1, 0.55)], [midX(p.get("AudienceSelector"), 0.88), rowGapY(c.rows, 1, 0.55)]] },
       { from: "AudienceSelector", to: "AudienceSelectorKind", kind: "association", fromSide: "top", toSide: "bottom", fromT: 0.5, toT: 0.5, via: (p, c) => [[midX(p.get("AudienceSelector")), rowGapY(c.rows, 0, 0.5)], [midX(p.get("AudienceSelectorKind")), rowGapY(c.rows, 0, 0.5)]] },
       { from: "Installation", to: "EncryptedToken", kind: "composition", fromSide: "right", toSide: "right", fromT: 0.15, toT: 0.5, via: (p, c) => [[rightRail(c.canvasW, 56), midY(p.get("Installation"), 0.15)], [rightRail(c.canvasW, 56), midY(p.get("EncryptedToken"))]] },
       { from: "Installation", to: "TokenRevision", kind: "composition", fromSide: "left", toSide: "left", fromT: 0.15, toT: 0.5, via: (p, c) => [[leftRail(54), midY(p.get("Installation"), 0.15)], [leftRail(54), rowGapY(c.rows, 1, 0.18)], [midX(p.get("TokenRevision")) - 135, rowGapY(c.rows, 1, 0.18)], [midX(p.get("TokenRevision")) - 135, midY(p.get("TokenRevision"))]] },
@@ -811,7 +813,7 @@ const diagrams = [
     rows: [
       {
         items: [
-          { name: "ProviderType", stereo: "enumeration", attrs: ["FCM", "APNS", "WEB_PUSH", "FAKE"] },
+          { name: "ProviderType", stereo: "enumeration", attrs: ["FCM", "APNS", "FAKE"] },
           { name: "DeliveryOutcomeKind", stereo: "enumeration", attrs: ["ACCEPTED", "RETRYABLE_ERROR", "RATE_LIMITED", "INVALID_TOKEN", "PERMANENT_ERROR", "AMBIGUOUS_TIMEOUT"] },
           { name: "PayloadPriority", stereo: "enumeration", attrs: ["URGENT", "NORMAL"] },
         ],

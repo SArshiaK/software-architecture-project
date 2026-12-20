@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2017 1219" width="2017" height="1219" role="img" aria-label="Workers | class view">
+  <title>Workers | class view</title>
+  <defs>
+  <marker id="arrow-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="arrow-triangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.3"/>
+  </marker>
+  <marker id="diamond-filled" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#3f3f46" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+  <marker id="diamond-hollow" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="12" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 6 L 8 1 L 15 6 L 8 11 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.1"/>
+  </marker>
+</defs>
+  <rect x="0" y="0" width="2017" height="1219" fill="#ffffff"/>
+  <text x="1008.5" y="34" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#18181b">Workers | class view</text>
+  <text x="1008.5" y="53" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52525b">Claim a delivery job, recheck consent and token eligibility, send, then record the outcome</text>
+  
+  <g class="uml-edges">
+  <path d="M 1008.5 264.0 L 1008.5 315.0 L 379.0 315.0 L 379.0 366.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1008.5 264.0 L 1008.5 307.0 L 967.0 307.0 L 967.0 350.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1008.5 264.0 L 1008.5 322.0 L 1596.5 322.0 L 1596.5 380.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1596.5 496.0 L 1596.5 577.0 L 264.0 577.0 L 264.0 658.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-start="url(#diamond-hollow)"/>
+  <path d="M 1008.5 264.0 L 1008.5 286.0 L 1981.0 286.0 L 1981.0 613.0 L 709.5 613.0 L 709.5 635.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 1008.5 264.0 L 1008.5 286.0 L 1981.0 286.0 L 1981.0 590.0 L 1098.0 590.0 L 1098.0 612.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-start="url(#diamond-filled)"/>
+  <path d="M 1008.5 264.0 L 1008.5 286.0 L 1981.0 286.0 L 1981.0 621.0 L 1591.0 621.0 L 1591.0 643.0" fill="none" stroke="#3f3f46" stroke-width="1.25" marker-end="url(#arrow-open)"/>
+  <path d="M 379.0 510.0 L 379.0 532.0 L 36.0 532.0 L 36.0 873.0 L 897.0 873.0 L 897.0 895.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  <path d="M 264.0 757.0 L 264.0 823.0 L 1129.5 823.0 L 1129.5 889.0" fill="none" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5" marker-end="url(#arrow-open)"/>
+  </g>
+  <g class="uml-nodes">
+  <g id="DispatchWorker" class="uml-node">
+  <rect x="861" y="88" width="295" height="176" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1008.5" y="107" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DispatchWorker</text>
+  <line x1="861" y1="116" x2="1156" y2="116" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="871" y="133" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-String workerId</text>
+  <text x="871" y="148" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IJobQueueRepository queueRepo</text>
+  <text x="871" y="163" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IStatusRepository statusRepo</text>
+  <text x="871" y="178" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-DeviceRegistry registry</text>
+  <text x="871" y="193" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-ProviderRegistry providers</text>
+  <text x="871" y="208" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-RetryCoordinator retry</text>
+  <text x="871" y="223" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-Map&lt;ProviderType,CircuitBreaker&gt; breakers</text>
+  <line x1="861" y1="235" x2="1156" y2="235" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="871" y="252" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+pollAndDispatch(lane: JobLane) int</text>
+</g>
+  <g id="IJobQueueRepository" class="uml-node">
+  <rect x="95" y="366" width="568" height="144" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="379" y="380" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="379" y="396" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IJobQueueRepository</text>
+  <line x1="95" y1="406" x2="663" y2="406" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="105" y="423" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+enqueueBatch(jobs: List&lt;BaseJob&gt;) void</text>
+  <text x="105" y="438" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+claimReady(lane: JobLane, workerId: String, leaseSec: int, limit: int) List&lt;BaseJob&gt;</text>
+  <text x="105" y="453" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+completeIfLeaseMatches(jobId: UUID, lease: LeaseToken) bool</text>
+  <text x="105" y="468" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+rescheduleIfLeaseMatches(jobId: UUID, lease: LeaseToken, nextAt: Instant) bool</text>
+  <text x="105" y="483" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+saveCheckpointAndJobs(cp: ExpansionCheckpoint, jobs: List&lt;DirectDispatchJob&gt;) void</text>
+  <text x="105" y="498" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+cancelPendingForSubject(appId: AppId, subject: SubjectId) int</text>
+</g>
+  <g id="DeviceRegistry" class="uml-node">
+  <rect x="699" y="350" width="536" height="176" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="967" y="369" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DeviceRegistry</text>
+  <line x1="699" y1="378" x2="1235" y2="378" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="709" y="395" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IDeviceRepository repo</text>
+  <text x="709" y="410" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-TokenEncryptor cipher</text>
+  <line x1="699" y1="422" x2="1235" y2="422" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="709" y="439" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+registerOrRefresh(ctx: AuthContext, req: RegistrationRequest) UUID</text>
+  <text x="709" y="454" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+setConsent(ctx: AuthContext, id: UUID, topic: String, state: ConsentState) void</text>
+  <text x="709" y="469" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+canDispatchNow(appId: AppId, id: UUID, topic: String) bool</text>
+  <text x="709" y="484" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+invalidateToken(id: UUID, rejectedRev: TokenRevision) bool</text>
+  <text x="709" y="499" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+resolvePage(selector: AudienceSelector, afterId: UUID, limit: int) AudiencePage</text>
+  <text x="709" y="514" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+currentRevision(appId: AppId) long</text>
+</g>
+  <g id="ProviderRegistry" class="uml-node">
+  <rect x="1271" y="380" width="651" height="116" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1596.5" y="399" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">ProviderRegistry</text>
+  <line x1="1271" y1="408" x2="1922" y2="408" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1281" y="425" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-Map&lt;ProviderType,IPushProvider&gt; providers</text>
+  <line x1="1271" y1="437" x2="1922" y2="437" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1281" y="454" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+register(provider: IPushProvider) void</text>
+  <text x="1281" y="469" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+registerFromFactory(type: ProviderType, factory: IPushProviderFactory, vault: ISecretsVault) void</text>
+  <text x="1281" y="484" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+resolve(type: ProviderType) IPushProvider</text>
+</g>
+  <g id="IPushProvider" class="uml-node">
+  <rect x="88" y="658" width="352" height="99" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="264" y="672" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="264" y="688" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IPushProvider</text>
+  <line x1="88" y1="698" x2="440" y2="698" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="98" y="715" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getProviderType() ProviderType</text>
+  <text x="98" y="730" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+send(message: NotificationMessage) DeliveryOutcome</text>
+  <text x="98" y="745" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+maxPayloadBytes() int</text>
+</g>
+  <g id="RetryCoordinator" class="uml-node">
+  <rect x="476" y="635" width="467" height="146" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="709.5" y="654" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">RetryCoordinator</text>
+  <line x1="476" y1="663" x2="943" y2="663" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="486" y="680" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IRetryBackoffStrategy strategy</text>
+  <text x="486" y="695" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IJobQueueRepository queueRepo</text>
+  <text x="486" y="710" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-DeadLetterStore dlq</text>
+  <text x="486" y="725" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-DeviceRegistry registry</text>
+  <text x="486" y="740" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-IClock clock</text>
+  <line x1="476" y1="752" x2="943" y2="752" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="486" y="769" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+handleOutcome(job: DirectDispatchJob, outcome: DeliveryOutcome) void</text>
+</g>
+  <g id="CircuitBreaker" class="uml-node">
+  <rect x="979" y="612" width="238" height="191" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1098" y="631" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">CircuitBreaker</text>
+  <line x1="979" y1="640" x2="1217" y2="640" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="989" y="657" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-ProviderType provider</text>
+  <text x="989" y="672" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-CircuitState state</text>
+  <text x="989" y="687" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-int failureCount</text>
+  <text x="989" y="702" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-int failureThreshold</text>
+  <text x="989" y="717" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-Instant openedAt</text>
+  <text x="989" y="732" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">-int coolDownSeconds</text>
+  <line x1="979" y1="744" x2="1217" y2="744" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="989" y="761" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+allowRequest(now: Instant) bool</text>
+  <text x="989" y="776" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+recordSuccess() void</text>
+  <text x="989" y="791" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+recordFailure(now: Instant) void</text>
+</g>
+  <g id="IStatusRepository" class="uml-node">
+  <rect x="1253" y="643" width="676" height="129" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1591" y="657" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;interface&gt;&gt;</text>
+  <text x="1591" y="673" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">IStatusRepository</text>
+  <line x1="1253" y1="683" x2="1929" y2="683" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1263" y="700" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+recordAcceptance(messageId: UUID, appId: AppId, totalExpected: long) void</text>
+  <text x="1263" y="715" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+recordOutcome(messageId: UUID, installationId: UUID, status: NotificationStatus, reason: String) void</text>
+  <text x="1263" y="730" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+recordClientEvent(event: PlatformEvent) bool</text>
+  <text x="1263" y="745" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getSummary(appId: AppId, messageId: UUID) AggregateCounts</text>
+  <text x="1263" y="760" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+eraseSubjectRecords(appId: AppId, subject: SubjectId) int</text>
+</g>
+  <g id="DirectDispatchJob" class="uml-node">
+  <rect x="794" y="895" width="206" height="146" fill="#f8fafc" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="897" y="914" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DirectDispatchJob</text>
+  <line x1="794" y1="923" x2="1000" y2="923" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="804" y="940" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID messageId</text>
+  <text x="804" y="955" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+UUID installationId</text>
+  <text x="804" y="970" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+TokenRevision tokenRevision</text>
+  <text x="804" y="985" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String dedupKey</text>
+  <text x="804" y="1000" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String topic</text>
+  <line x1="794" y1="1012" x2="1000" y2="1012" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="804" y="1029" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+getJobKind() String</text>
+</g>
+  <g id="DeliveryOutcome" class="uml-node">
+  <rect x="1036" y="889" width="187" height="158" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1.2"/>
+  <text x="1129.5" y="903" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#52525b">&lt;&lt;valueObject&gt;&gt;</text>
+  <text x="1129.5" y="919" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#18181b">DeliveryOutcome</text>
+  <line x1="1036" y1="929" x2="1223" y2="929" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1046" y="946" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+DeliveryOutcomeKind kind</text>
+  <text x="1046" y="961" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+String providerMessageId</text>
+  <text x="1046" y="976" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+NormalizedError error</text>
+  <text x="1046" y="991" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+Instant observedAt</text>
+  <line x1="1036" y1="1003" x2="1223" y2="1003" stroke="#d4d4d8" stroke-width="1"/>
+  <text x="1046" y="1020" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+isSuccess() bool</text>
+  <text x="1046" y="1035" font-family="Consolas, 'Liberation Mono', monospace" font-size="10.4" fill="#18181b">+shouldRetireToken() bool</text>
+</g>
+  </g>
+  <g class="uml-labels">
+  <text x="693.75" y="309" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I9</text>
+  <text x="987.75" y="301" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I5 eligibility</text>
+  <text x="930.25" y="571" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I11</text>
+  <text x="1981" y="443.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I8</text>
+  <text x="1024.5" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#18181b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">1</text>
+  <text x="1112" y="604" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#18181b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">1..*</text>
+  <text x="1981" y="447.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">I10</text>
+  <text x="36" y="696.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">claims</text>
+  <text x="696.75" y="817" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#52525b" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">returns</text>
+  </g>
+  <g class="legend">
+    <rect x="664" y="1099" width="690" height="96" fill="#ffffff" stroke="#71717a" stroke-width="1"/>
+    <rect x="664" y="1099" width="690" height="22" fill="#ededed" stroke="#71717a" stroke-width="1"/>
+    <text x="676" y="1114" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#18181b">UML 2.5.1 Notation Legend</text>
+    <line x1="680" y1="1135" x2="722" y2="1135" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-open)"/>
+    <text x="730" y="1139" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Dependency (..&gt;)</text>
+    <line x1="910" y1="1135" x2="952" y2="1135" stroke="#3f3f46" stroke-width="1.25" stroke-dasharray="5 3.5"  marker-end="url(#arrow-triangle)"/>
+    <text x="960" y="1139" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Realization (..|&gt;)</text>
+    <line x1="1140" y1="1135" x2="1182" y2="1135" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-triangle)"/>
+    <text x="1190" y="1139" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Inheritance (&lt;|--)</text>
+    <line x1="680" y1="1157" x2="722" y2="1157" stroke="#3f3f46" stroke-width="1.25"   marker-end="url(#arrow-open)"/>
+    <text x="730" y="1161" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Association (--&gt;)</text>
+    <line x1="910" y1="1157" x2="952" y2="1157" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-filled)" />
+    <text x="960" y="1161" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Composition (*--)</text>
+    <line x1="1140" y1="1157" x2="1182" y2="1157" stroke="#3f3f46" stroke-width="1.25"  marker-start="url(#diamond-hollow)" />
+    <text x="1190" y="1161" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#18181b">Aggregation (o--)</text>
+    <rect x="680" y="1172" width="16" height="12" fill="#f0fdf4" stroke="#3f3f46" stroke-width="1"/>
+    <text x="702" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Interface</text>
+    <rect x="770" y="1172" width="16" height="12" fill="#eff6ff" stroke="#3f3f46" stroke-width="1"/>
+    <text x="792" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Abstract</text>
+    <rect x="860" y="1172" width="16" height="12" fill="#fefce8" stroke="#3f3f46" stroke-width="1"/>
+    <text x="882" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Enumeration</text>
+    <rect x="970" y="1172" width="16" height="12" fill="#f4f4f5" stroke="#3f3f46" stroke-width="1"/>
+    <text x="992" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Value Object</text>
+    <rect x="1080" y="1172" width="16" height="12" fill="#f8fafc" stroke="#3f3f46" stroke-width="1"/>
+    <text x="1102" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">Class / Service</text>
+    <rect x="1200" y="1172" width="16" height="12" fill="#ffffff" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="1222" y="1182" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#52525b">External</text>
+  </g>
+</svg>

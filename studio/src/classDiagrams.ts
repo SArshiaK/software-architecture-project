@@ -9,107 +9,93 @@ export type ComponentClasses = {
   views: ClassView[];
 };
 
-const views = {
-  packages: { id: "packages", title: "Packages", file: "01-packages.svg" },
-  registryDomain: { id: "registry-domain", title: "Registry domain", file: "02-registry-domain.svg" },
-  deliveryDomain: { id: "delivery-domain", title: "Delivery domain", file: "03-delivery-domain.svg" },
-  sdk: { id: "sdk", title: "Client SDK", file: "04-sdk.svg" },
-  identity: { id: "identity", title: "Gateway and identity", file: "05-identity.svg" },
-  acceptance: { id: "acceptance", title: "Acceptance", file: "06-acceptance.svg" },
-  registryStatus: { id: "registry-status", title: "Registry and status", file: "07-registry-status.svg" },
-  dispatch: { id: "dispatch", title: "Dispatch and retry", file: "08-dispatch.svg" },
-  providers: { id: "providers", title: "Provider adapters", file: "09-providers.svg" },
-  campaign: { id: "campaign", title: "Campaign expansion", file: "10-campaign.svg" },
-  privacy: { id: "privacy", title: "Privacy workflow", file: "11-privacy.svg" },
-  persistence: { id: "persistence", title: "Persistence", file: "12-persistence.svg" },
-  collaboration: { id: "collaboration", title: "Core collaboration", file: "13-core-collaboration.svg" },
-} as const satisfies Record<string, ClassView>;
-
-export const systemViews: ClassView[] = [views.collaboration, views.packages];
+function view(id: string, title: string): ClassView {
+  return { id, title, file: `${id}.svg` };
+}
 
 export const componentClasses: Record<string, ComponentClasses> = {
   host: {
-    summary: "The host embeds the SDK and receives the open callback.",
-    views: [views.sdk],
+    summary: "HostApp embeds PushClientSdk, supplies DeviceSession, and handles open callbacks.",
+    views: [view("host", "Host App")],
   },
   sdk: {
-    summary: "Permission, token refresh, registration, and event reporting.",
-    views: [views.sdk],
+    summary: "PushClientSdk requests permission, refreshes the native token, registers, and reports events.",
+    views: [view("sdk", "Client SDK")],
   },
   customer: {
-    summary: "The customer backend submits a send and later reads status.",
-    views: [views.acceptance],
+    summary: "CustomerBackend submits SendNotificationRequest and later reads NotificationStatusDto.",
+    views: [view("customer", "Customer API")],
   },
   gateway: {
-    summary: "The gateway rate-limits the request, then authenticates it.",
-    views: [views.identity],
+    summary: "ApiGateway rate-limits the request, then IAuthService authenticates it before routing.",
+    views: [view("gateway", "API Gateway")],
   },
   auth: {
-    summary: "Auth turns a customer key or client session into an app-scoped context.",
-    views: [views.identity],
+    summary: "IAuthService turns an ApiKeyCredential or ClientTokenCredential into AuthContext.",
+    views: [view("auth", "Auth")],
   },
   vault: {
-    summary: "Provider credentials stay in the vault and are read only by the server.",
-    views: [views.identity],
-  },
-  registry: {
-    summary: "Installations, tokens, and consent decide who may receive a notification.",
-    views: [views.registryStatus],
-  },
-  records: {
-    summary: "Each app owns subjects, installations, tokens, consent, and topics.",
-    views: [views.registryDomain],
+    summary: "ISecretsVault returns SecretValue only for an authorized RolePrincipal.",
+    views: [view("vault", "Secrets Vault")],
   },
   orch: {
-    summary: "Acceptance stores the notification and the first job in one transaction.",
-    views: [views.acceptance],
+    summary: "NotificationOrchestrator commits idempotent acceptance and the first job in one UnitOfWork.",
+    views: [view("orch", "Orchestrator")],
+  },
+  registry: {
+    summary: "DeviceRegistry resolves UserSelector and the other audience selectors against current consent.",
+    views: [view("registry", "Device Registry")],
+  },
+  records: {
+    summary: "Installation stores the encrypted token, revision, consent, topics, and tags.",
+    views: [view("records", "Device Records")],
   },
   status: {
-    summary: "The status store records outcomes and observed client events.",
-    views: [views.registryStatus],
+    summary: "IStatusRepository records outcomes and returns AggregateCounts.",
+    views: [view("status", "Status Store")],
   },
   queue: {
-    summary: "Dispatch, expansion, and erasure jobs share one leased queue.",
-    views: [views.persistence],
+    summary: "IJobQueueRepository leases BaseJob work for dispatch, expansion, and erasure.",
+    views: [view("queue", "Message Queue")],
   },
   workers: {
-    summary: "A worker claims a job, rechecks eligibility, and sends through a provider.",
-    views: [views.dispatch],
+    summary: "DispatchWorker claims a job, rechecks eligibility, and sends through ProviderRegistry.",
+    views: [view("workers", "Workers")],
   },
   retry: {
-    summary: "The failure policy decides retry, token invalidation, or dead-letter.",
-    views: [views.dispatch],
+    summary: "RetryCoordinator applies backoff, opens CircuitBreaker, or writes DeadLetterStore.",
+    views: [view("retry", "Retry / DLQ")],
   },
   campaign: {
-    summary: "Campaigns expand in ranges and write unique dispatch jobs.",
-    views: [views.campaign],
+    summary: "CampaignExpansionWorker resolves the audience and advances ExpansionCheckpoint.",
+    views: [view("campaign", "Campaign Expansion")],
   },
   privacy: {
-    summary: "Consent changes and erasure remove subject-linked copies.",
-    views: [views.privacy],
+    summary: "PrivacyWorkflow drives ErasureJob until subject-linked copies are gone.",
+    views: [view("privacy", "Privacy Workflow")],
   },
   contract: {
-    summary: "IPushProvider is the send contract realized by each adapter.",
-    views: [views.providers],
+    summary: "IPushProvider accepts NotificationMessage and returns DeliveryOutcome.",
+    views: [view("contract", "IPushProvider")],
   },
   android: {
-    summary: "The FCM adapter implements IPushProvider for Android.",
-    views: [views.providers],
+    summary: "FcmAdapter realizes IPushProvider for Android through BasePushAdapter.",
+    views: [view("android", "FCM Adapter")],
   },
   ios: {
-    summary: "The APNs adapter implements IPushProvider for iOS.",
-    views: [views.providers],
+    summary: "ApnsAdapter realizes IPushProvider for iOS through BasePushAdapter.",
+    views: [view("ios", "APNs Adapter")],
   },
   fcm: {
-    summary: "FCM is the external Android provider behind the adapter.",
-    views: [views.providers],
+    summary: "FCM is the external Android provider called by FcmAdapter.",
+    views: [view("fcm", "FCM")],
   },
   apns: {
-    summary: "APNs is the external iOS provider behind the adapter.",
-    views: [views.providers],
+    summary: "APNs is the external iOS provider called by ApnsAdapter.",
+    views: [view("apns", "APNs")],
   },
 };
 
 export function classDiagramUrl(file: string) {
-  return `${import.meta.env.BASE_URL}phase-2/diagrams/${file}`;
+  return `${import.meta.env.BASE_URL}phase-2/views/${file}`;
 }

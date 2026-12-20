@@ -246,7 +246,7 @@
 
       <div class="summary-grid" aria-label="خلاصه عددی طراحی">
         <div class="stat"><strong>۶</strong><span>نمودار <bdi>UML</bdi> مستقل (<bdi>SVG</bdi> و <bdi>Mermaid</bdi>)</span></div>
-        <div class="stat"><strong>۱۱۱</strong><span>عنصر مدل‌شده در مجموع شش نما</span></div>
+        <div class="stat"><strong>۱۱۲</strong><span>عنصر مدل‌شده در مجموع شش نما</span></div>
         <div class="stat"><strong>۱۷</strong><span>واسط (<code>&lt;&lt;interface&gt;&gt;</code>) در کل سیستم</span></div>
         <div class="stat"><strong>۵</strong><span>کلاس انتزاعی با منطق مشترک واقعی</span></div>
         <div class="stat"><strong>۱۸</strong><span>نوع شمارشی (<code>&lt;&lt;enumeration&gt;&gt;</code>)</span></div>
@@ -285,12 +285,12 @@
 
       <div class="diagram-section" id="d2">
         <h3>بستهٔ رجیستری دستگاه، انتخاب مخاطب و حریم خصوصی</h3>
-        <p>این بسته مالک داده‌های نصب، توکن‌های رمزنگاری‌شده، وضعیت رضایت و اشتراک موضوعی است (قراردادهای <code>I5</code> و <code>I7</code>). از آنجا که هر درخواست ارسال می‌تواند یک دستگاه، یک فهرست صریح بارگذاری‌شده، یک موضوع یا مجموعه‌ای از تگ‌ها را هدف بگیرد، کلاس انتزاعی <code>AudienceSelector</code> خانوادهٔ انتخابگرها را زیر یک قرارداد واحد جمع می‌کند. در بخش حریم خصوصی، <code>PrivacyWorkflow</code> عملیات حذف ۲۴ ساعتهٔ داده‌های کاربر (<code>F8</code> و <code>ADR-009</code>) را در کنار <code>ErasureJob</code> و هماهنگی با صف و <code>DeadLetterStore</code> مدیریت می‌کند.</p>
+        <p>این بسته مالک داده‌های نصب، توکن‌های رمزنگاری‌شده، وضعیت رضایت و اشتراک موضوعی است (قراردادهای <code>I5</code> و <code>I7</code>). از آنجا که هر درخواست ارسال می‌تواند یک کاربر، یک دستگاه، یک فهرست صریح بارگذاری‌شده، یک موضوع یا مجموعه‌ای از تگ‌ها را هدف بگیرد، کلاس انتزاعی <code>AudienceSelector</code> خانوادهٔ انتخابگرها را زیر یک قرارداد واحد جمع می‌کند. <code>UserSelector</code> همهٔ نصب‌های فعال همان کاربر را در محدودهٔ اپ پیدا می‌کند، چون یک کاربر می‌تواند چند دستگاه ثبت‌شده داشته باشد (<code>F2</code>). در بخش حریم خصوصی، <code>PrivacyWorkflow</code> عملیات حذف ۲۴ ساعتهٔ داده‌های کاربر (<code>F8</code> و <code>ADR-009</code>) را در کنار <code>ErasureJob</code> و هماهنگی با صف و <code>DeadLetterStore</code> مدیریت می‌کند.</p>
         <figure>
           <div class="diagram-box">
             <img src="diagrams/02-device-registry-privacy.svg" alt="نمودار کلاس رجیستری دستگاه، انتخاب مخاطب و جریان حذف حریم خصوصی">
           </div>
-          <figcaption>شکل ۳: نمودار کلاس بستهٔ <code>DeviceRegistryPrivacy</code> شامل چرخهٔ عمر <code>Installation</code>، کنترل نسخهٔ توکن با <code>TokenRevision</code> و جریان حذف داده.</figcaption>
+          <figcaption>شکل ۳: نمودار کلاس بستهٔ <code>DeviceRegistryPrivacy</code> شامل چرخهٔ عمر <code>Installation</code>، انتخاب مخاطب با <code>UserSelector</code> و دیگر انتخابگرها، کنترل نسخهٔ توکن با <code>TokenRevision</code> و جریان حذف داده.</figcaption>
           <p class="diagram-links"><a href="diagrams/02-device-registry-privacy.svg" target="_blank" rel="noopener">باز کردن SVG</a> &middot; <a href="diagrams/02-device-registry-privacy.mmd" target="_blank" rel="noopener">منبع Mermaid</a></p>
         </figure>
       </div>
@@ -362,7 +362,7 @@
               <td class="code-cell"><code>DeviceRegistryPrivacy</code></td>
               <td class="code-cell"><code>IDeviceRepository</code><br><code>IAudienceResolver</code><br><code>IPrivacyErasureCoordinator</code></td>
               <td class="code-cell"><code>AudienceSelector</code></td>
-              <td class="code-cell"><code>DeviceRegistry</code><br><code>TokenEncryptor</code><br><code>PrivacyWorkflow</code><br><code>Installation</code><br><code>ConsentRecord</code><br><code>TopicSubscription</code><br><code>TagAssignment</code><br><code>ErasureJob</code><br><code>SingleInstallationSelector</code><br><code>ExplicitListSelector</code><br><code>TopicSelector</code><br><code>TagSelector</code></td>
+              <td class="code-cell"><code>DeviceRegistry</code><br><code>TokenEncryptor</code><br><code>PrivacyWorkflow</code><br><code>Installation</code><br><code>ConsentRecord</code><br><code>TopicSubscription</code><br><code>TagAssignment</code><br><code>ErasureJob</code><br><code>UserSelector</code><br><code>SingleInstallationSelector</code><br><code>ExplicitListSelector</code><br><code>TopicSelector</code><br><code>TagSelector</code></td>
               <td class="code-cell"><code>TokenRevision</code><br><code>EncryptedToken</code><br><code>SubjectId</code><br><code>AudiencePage</code></td>
               <td class="code-cell"><code>PlatformType</code><br><code>ConsentState</code><br><code>AudienceSelectorKind</code><br><code>ErasureStatus</code></td>
             </tr>
@@ -428,7 +428,7 @@
             <tr>
               <td><strong><bdi>Strategy</bdi></strong></td>
               <td><code>IRetryBackoffStrategy</code> و سلسله‌مراتب <code>AudienceSelector</code></td>
-              <td>امکان تعویض الگوریتم فاصلهٔ تلاش مجدد (نمایی با <bdi>jitter</bdi> یا احترام به <bdi>Retry-After</bdi>) و روش تعیین مخاطب (لیست، موضوع، تگ) بدون تغییر حلقهٔ <bdi>Worker</bdi> (<code>ADR-004</code>، <code>ADR-008</code>، <code>B12</code>).</td>
+              <td>امکان تعویض الگوریتم فاصلهٔ تلاش مجدد (نمایی با <bdi>jitter</bdi> یا احترام به <bdi>Retry-After</bdi>) و روش تعیین مخاطب (کاربر، دستگاه، لیست، موضوع، تگ) بدون تغییر حلقهٔ <bdi>Worker</bdi> (<code>ADR-004</code>، <code>ADR-008</code>، <code>B12</code>).</td>
               <td>افزودن نوع مخاطب جدید نیازمند پشتیبانی معادل در کوئری <code>IDeviceRepository</code> است.</td>
             </tr>
             <tr>
@@ -526,8 +526,8 @@
               <td class="code-cell">B04–B05 / F2, F5 (AC2)</td>
               <td class="code-cell">I1, I6, I9, I10</td>
               <td class="code-cell">ADR-001, ADR-002,<br>ADR-007, QA1, QA4</td>
-              <td class="code-cell">ApiGateway, NotificationOrchestrator, IIdempotencyStore, UnitOfWork, DirectDispatchJob, IJobQueueRepository, IStatusRepository, HostApp</td>
-              <td>شکل ۲، ۴ و ۶</td>
+              <td class="code-cell">ApiGateway, NotificationOrchestrator, IIdempotencyStore, UnitOfWork, UserSelector, SingleInstallationSelector, DirectDispatchJob, IJobQueueRepository, IStatusRepository, HostApp</td>
+              <td>شکل ۲، ۳، ۴ و ۶</td>
             </tr>
             <tr>
               <td class="code-cell">B06–B07 / F6 (AC3)</td>

@@ -38,7 +38,7 @@ export const designPatterns: readonly DesignPatternItem[] = [
   {
     name: "Strategy",
     participants: "IRetryBackoffStrategy, AudienceSelector hierarchy",
-    rationale: "Allows swapping exponential-jitter vs. Retry-After backoff and list/topic/tag selectors without altering worker loops.",
+    rationale: "Allows swapping exponential-jitter vs. Retry-After backoff and user, installation, list, topic, or tag selectors without altering worker loops.",
     tradeoff: "Each new selector kind requires corresponding query support inside IDeviceRepository.",
     ref: "ADR-004 · ADR-008 · B12",
   },
@@ -125,8 +125,8 @@ export const phase2Traceability: readonly TraceabilityItem[] = [
     backlog: "B04-B05 / F2, F5 (AC2)",
     contracts: "I1, I6, I9, I10",
     adrQa: "ADR-001, ADR-002, ADR-007, QA1, QA4",
-    classes: "ApiGateway, NotificationOrchestrator, IIdempotencyStore, UnitOfWork, DirectDispatchJob, IJobQueueRepository, IStatusRepository, HostApp",
-    diagram: "01, 03, 05",
+    classes: "ApiGateway, NotificationOrchestrator, IIdempotencyStore, UnitOfWork, UserSelector, SingleInstallationSelector, DirectDispatchJob, IJobQueueRepository, IStatusRepository, HostApp",
+    diagram: "01, 02, 03, 05",
   },
   {
     backlog: "B06-B07 / F6 (AC3)",
