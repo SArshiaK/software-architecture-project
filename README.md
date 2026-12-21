@@ -17,7 +17,7 @@ Download the [Phase 0 PDF](deliverables/phase-0/requirements.pdf), the [Phase 1 
 - `phase-1-v2` - Architecture revision aligned with Phase 0.
 - `phase-1-v3` - Detailed component diagram, embedded legend, and interface contracts. See the [Phase 1 report](docs/phase-1/index.html).
 - `phase-1-v4` - Cleaner diagram layout and live studio. [https://sarshiak.github.io/software-architecture-project/](https://sarshiak.github.io/software-architecture-project/)
-- `phase-2` - Modular UML 2.5.1 class diagrams (package overview + five module diagrams), design patterns, OOD decisions, and traceability matrix. See the [Phase 2 report in Persian](docs/phase-2/index.html).
+- `phase-2` - Modular UML 2.5.1 class diagrams (package overview + five module diagrams), one class view per architecture component, design patterns, OOD decisions, and traceability matrix. See the [Phase 2 report in Persian](docs/phase-2/index.html).
 
 ## Live studio
 
